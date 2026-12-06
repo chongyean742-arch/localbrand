@@ -4,12 +4,13 @@ import { spawn } from 'node:child_process';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(scriptDir, '..');
+const frontendDir = path.join(rootDir, 'frontend');
 const backendEntry = path.join(rootDir, 'backend', 'server.js');
-const viteBin = path.join(rootDir, 'node_modules', 'vite', 'bin', 'vite.js');
+const viteBin = path.join(frontendDir, 'node_modules', 'vite', 'bin', 'vite.js');
 
 const children = [
   spawn(process.execPath, ['--watch', backendEntry], { cwd: rootDir, stdio: 'inherit' }),
-  spawn(process.execPath, [viteBin], { cwd: rootDir, stdio: 'inherit' }),
+  spawn(process.execPath, [viteBin], { cwd: frontendDir, stdio: 'inherit' }),
 ];
 
 let closing = false;
