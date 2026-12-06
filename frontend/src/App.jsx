@@ -400,7 +400,7 @@ function App() {
         dbConnected: Boolean(healthRes?.dbConnected),
         dbError: healthRes?.dbError || '',
       });
-      if (Array.isArray(prodRes?.products) && prodRes.products.length > 0) {
+      if (Array.isArray(prodRes?.products) && (prodRes.source === 'mongodb' || prodRes.products.length > 0)) {
         setProducts(prodRes.products);
       }
     } catch {
@@ -439,7 +439,7 @@ function App() {
           dbConnected: Boolean(healthRes?.dbConnected),
           dbError: healthRes?.dbError || '',
         });
-        if (Array.isArray(prodRes?.products) && prodRes.products.length > 0) {
+        if (Array.isArray(prodRes?.products) && (prodRes.source === 'mongodb' || prodRes.products.length > 0)) {
           setProducts(prodRes.products);
         }
       })
@@ -524,6 +524,7 @@ function App() {
   }, [notice]);
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const validWishlistCount = products.filter((p) => wishlist.includes(p.id)).length;
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
   const discount = couponApplied ? subtotal * 0.1 : 0;
 
@@ -1064,7 +1065,7 @@ function App() {
           </button>
           <button className="icon-button wishlist-action" aria-label={t.wishlist} onClick={() => go('wishlist')}>
             <Icon name="heart" />
-            <span className="count-badge">{wishlist.length}</span>
+            <span className="count-badge">{validWishlistCount}</span>
           </button>
           <button className="icon-button bag-action" aria-label={t.bag} onClick={() => go('cart')}>
             <Icon name="bag" />
