@@ -3,6 +3,7 @@ import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
 import { defaultProducts } from '../data/defaultProducts.js';
 import { requireAdmin } from '../middleware/auth.js';
+import { validateImageValue } from './cms.js';
 
 const router = express.Router();
 
@@ -95,6 +96,10 @@ router.post('/', requireAdmin, async (req, res) => {
     if (!name || price === undefined || !category || !image) {
       return res.status(400).json({ error: 'name, category, price, and image are required' });
     }
+    const cleanImage = validateImageValue(image, 'image');
+    if (!cleanImage) {
+      return res.status(400).json({ error: 'A valid product image URL or uploaded image is required' });
+    }
 
     const highest = await Product.findOne().sort({ id: -1 }).select('id').lean();
     const nextId = (highest?.id || 0) + 1;
@@ -107,7 +112,7 @@ router.post('/', requireAdmin, async (req, res) => {
       categoryKm: categoryKm || categoryMapKm[category] || category,
       price: Number(price),
       oldPrice: oldPrice ? Number(oldPrice) : undefined,
-      image: String(image).trim(),
+      image: cleanImage,
       tag: tag || 'New',
       tagKm: tagKm || tagMapKm[tag || 'New'] || 'ថ្មី',
       color: color || 'Classic',
@@ -153,7 +158,10 @@ router.put('/:id', requireAdmin, async (req, res) => {
         $set.oldPrice = Number(oldPrice);
       }
     }
-    if (image !== undefined) $set.image = String(image).trim();
+    if (image !== undefined) {
+      const cleanImage = validateImageValue(image, 'image');
+      if (cleanImage) $set.image = cleanImage;
+    }
     if (tag !== undefined) {
       $set.tag = tag;
       $set.tagKm = tagKm || tagMapKm[tag] || tag;

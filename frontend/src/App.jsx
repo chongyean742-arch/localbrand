@@ -281,6 +281,80 @@ const hashPassword = async (password, salt) => {
   return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, '0')).join('');
 };
 
+const defaultCategoryImages = {
+  Bags: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85',
+  Clothing: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=85',
+  Shoes: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85',
+  Accessories: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85',
+  Travel: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85',
+};
+
+const defaultCmsMedia = {
+  heroImage: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1600&q=90',
+  heroCaption: '',
+  storyImage: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85',
+  categoryImages: {
+    Bags: '',
+    Clothing: '',
+    Shoes: '',
+    Accessories: '',
+    Travel: '',
+  },
+};
+
+const normalizeCmsClient = (raw = {}) => ({
+  heroImage: String(raw.heroImage || '').trim() || defaultCmsMedia.heroImage,
+  heroCaption: String(raw.heroCaption || '').trim(),
+  storyImage: String(raw.storyImage || '').trim() || defaultCmsMedia.storyImage,
+  categoryImages: {
+    ...defaultCmsMedia.categoryImages,
+    ...(raw.categoryImages && typeof raw.categoryImages === 'object' ? raw.categoryImages : {}),
+  },
+});
+
+const compressImageFile = (file, maxDim = 1400, quality = 0.84) => new Promise((resolve, reject) => {
+  if (!file || !String(file.type || '').startsWith('image/')) {
+    reject(new Error('Please select a valid image file (PNG, JPG, WebP).'));
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => reject(new Error('Failed to read selected image file.'));
+  reader.onload = () => {
+    const rawDataUrl = String(reader.result || '');
+    const img = new Image();
+    img.onerror = () => reject(new Error('Unsupported or corrupted image file.'));
+    img.onload = () => {
+      if (file.size <= 320 * 1024 && img.width <= maxDim && img.height <= maxDim) {
+        resolve(rawDataUrl);
+        return;
+      }
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(rawDataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      let encoded = canvas.toDataURL('image/webp', quality);
+      if (!encoded.startsWith('data:image/webp')) {
+        encoded = canvas.toDataURL('image/jpeg', quality);
+      }
+      if (encoded.length > 3_800_000) {
+        reject(new Error('Image is still too large after compression. Please use a smaller photo.'));
+        return;
+      }
+      resolve(encoded);
+    };
+    img.src = rawDataUrl;
+  };
+  reader.readAsDataURL(file);
+});
+
 const isAdminRoute = () => {
   if (typeof window === 'undefined') return false;
   const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -315,6 +389,8 @@ const Icon = ({ name, size = 19 }) => {
     edit: <><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>,
     refresh: <><path d="M3 12a9 9 0 0 1 15-6.7L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15 6.7L3 16" /><path d="M3 21v-5h5" /></>,
     copy: <><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
+    upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></>,
+    image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 };
@@ -382,6 +458,10 @@ function App() {
   const [adminProductFilter, setAdminProductFilter] = useState('All');
   const [adminOrderFilter, setAdminOrderFilter] = useState('All');
   const [adminRefreshing, setAdminRefreshing] = useState(false);
+  const [cmsMedia, setCmsMedia] = useState(() => normalizeCmsClient(readSaved('localbrand-cms-media', defaultCmsMedia)));
+  const [cmsDraft, setCmsDraft] = useState(() => normalizeCmsClient(readSaved('localbrand-cms-media', defaultCmsMedia)));
+  const [savingCms, setSavingCms] = useState(false);
+  const [uploadingMediaKey, setUploadingMediaKey] = useState('');
   const [adminLoginError, setAdminLoginError] = useState('');
   const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [adminSearch, setAdminSearch] = useState('');
@@ -403,9 +483,10 @@ function App() {
 
   const refreshBackendData = useCallback(async () => {
     try {
-      const [healthRes, prodRes] = await Promise.all([
+      const [healthRes, prodRes, cmsRes] = await Promise.all([
         api.health(),
         api.getProducts(),
+        api.getCmsMedia().catch(() => null),
       ]);
       setBackendStatus({
         checked: true,
@@ -415,6 +496,16 @@ function App() {
       });
       if (Array.isArray(prodRes?.products) && (prodRes.source === 'mongodb' || prodRes.products.length > 0)) {
         setProducts(prodRes.products);
+      }
+      if (cmsRes?.cms) {
+        const nextCms = normalizeCmsClient(cmsRes.cms);
+        setCmsMedia(nextCms);
+        setCmsDraft(nextCms);
+        try {
+          localStorage.setItem('localbrand-cms-media', JSON.stringify(nextCms));
+        } catch {
+          // ignore storage quota errors on large base64 cache
+        }
       }
     } catch {
       setBackendStatus({
@@ -432,6 +523,11 @@ function App() {
     try {
       const data = await api.getAdminOverview(activeToken);
       setAdminOverview(data);
+      if (data?.cms) {
+        const nextCms = normalizeCmsClient(data.cms);
+        setCmsMedia(nextCms);
+        setCmsDraft(nextCms);
+      }
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         setAdminToken('');
@@ -443,8 +539,8 @@ function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.health(), api.getProducts()])
-      .then(([healthRes, prodRes]) => {
+    Promise.all([api.health(), api.getProducts(), api.getCmsMedia().catch(() => null)])
+      .then(([healthRes, prodRes, cmsRes]) => {
         if (!active) return;
         setBackendStatus({
           checked: true,
@@ -454,6 +550,16 @@ function App() {
         });
         if (Array.isArray(prodRes?.products) && (prodRes.source === 'mongodb' || prodRes.products.length > 0)) {
           setProducts(prodRes.products);
+        }
+        if (cmsRes?.cms) {
+          const nextCms = normalizeCmsClient(cmsRes.cms);
+          setCmsMedia(nextCms);
+          setCmsDraft(nextCms);
+          try {
+            localStorage.setItem('localbrand-cms-media', JSON.stringify(nextCms));
+          } catch {
+            // ignore storage quota errors
+          }
         }
       })
       .catch(() => {
@@ -905,6 +1011,64 @@ function App() {
     }
   };
 
+  const handleMediaFileUpload = async (file, targetKey) => {
+    if (!file) return;
+    setUploadingMediaKey(targetKey);
+    try {
+      const compressed = await compressImageFile(file);
+      if (targetKey === 'product') {
+        setProductFormImage(compressed);
+      } else if (targetKey === 'heroImage') {
+        setCmsDraft((curr) => ({ ...curr, heroImage: compressed }));
+      } else if (targetKey === 'storyImage') {
+        setCmsDraft((curr) => ({ ...curr, storyImage: compressed }));
+      } else if (targetKey.startsWith('category-')) {
+        const catKey = targetKey.replace('category-', '');
+        setCmsDraft((curr) => ({
+          ...curr,
+          categoryImages: { ...curr.categoryImages, [catKey]: compressed },
+        }));
+      }
+      setNotice(lang === 'km' ? 'បានជ្រើសរូបភាពរួចរាល់ — សូមចុចរក្សាទុក!' : 'Photo ready — click Save to apply!');
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setUploadingMediaKey('');
+    }
+  };
+
+  const handleSaveCmsMedia = async (overrideDraft) => {
+    if (savingCms) return;
+    const candidate = overrideDraft || cmsDraft;
+    const normalized = normalizeCmsClient(candidate);
+    setSavingCms(true);
+    try {
+      if (backendStatus.dbConnected && adminToken) {
+        const res = await api.updateCmsMedia(normalized, adminToken);
+        const saved = normalizeCmsClient(res.cms || normalized);
+        setCmsMedia(saved);
+        setCmsDraft(saved);
+        try {
+          localStorage.setItem('localbrand-cms-media', JSON.stringify(saved));
+        } catch {
+          // ignore quota overflow
+        }
+        setNotice(lang === 'km' ? 'បានរក្សាទុករូបភាពហាងទៅ MongoDB ជោគជ័យ!' : 'Storefront images saved to MongoDB!');
+      } else {
+        setCmsMedia(normalized);
+        setCmsDraft(normalized);
+        localStorage.setItem('localbrand-cms-media', JSON.stringify(normalized));
+        setNotice(lang === 'km' ? 'បានរក្សាទុករូបភាពក្នុង Browser Preview!' : 'Storefront images saved to local preview!');
+      }
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
+    } finally {
+      setSavingCms(false);
+    }
+  };
+
   const handleSaveProduct = async (event) => {
     event.preventDefault();
     if (savingProduct) return;
@@ -1329,8 +1493,8 @@ function App() {
             </div>
           </div>
           <div className="hero-image">
-            <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1600&q=90" alt="Localbrand premium collection" />
-            <span className="hero-image-caption">{t.heroCaption}</span>
+            <img src={cmsMedia.heroImage || defaultCmsMedia.heroImage} alt="Localbrand premium collection" />
+            <span className="hero-image-caption">{cmsMedia.heroCaption || t.heroCaption}</span>
             <span className="hero-image-index">01 — 04</span>
           </div>
           <span className="hero-vertical">THE EVERYDAY EDIT · CAMBODIA 2026</span>
@@ -1352,20 +1516,20 @@ function App() {
           })}
           {(() => {
             const categoryMeta = [
-              ['Bags', lang === 'km' ? 'កាតាប & កាបូប' : 'Bags', 'photo-1584917865442-de89df76afd3'],
-              ['Clothing', lang === 'km' ? 'សម្លៀកបំពាក់' : 'Clothing', 'photo-1576566588028-4147f3842f27'],
-              ['Shoes', lang === 'km' ? 'ស្បែកជើង' : 'Shoes', 'photo-1542291026-7eec264c27ff'],
-              ['Accessories', lang === 'km' ? 'គ្រឿងតុបតែង' : 'Accessories', 'photo-1535632066927-ab7c9ab60908'],
-              ['Travel', lang === 'km' ? 'ធ្វើដំណើរ' : 'Travel', 'photo-1553062407-98eeb64c6a62'],
+              ['Bags', lang === 'km' ? 'កាតាប & កាបូប' : 'Bags'],
+              ['Clothing', lang === 'km' ? 'សម្លៀកបំពាក់' : 'Clothing'],
+              ['Shoes', lang === 'km' ? 'ស្បែកជើង' : 'Shoes'],
+              ['Accessories', lang === 'km' ? 'គ្រឿងតុបតែង' : 'Accessories'],
+              ['Travel', lang === 'km' ? 'ធ្វើដំណើរ' : 'Travel'],
             ];
             const activeCategories = categoryMeta
-              .map(([catKey, title, defaultImg]) => {
+              .map(([catKey, title]) => {
                 const matched = products.filter((p) => p.category === catKey);
                 return {
                   catKey,
                   title,
                   count: matched.length,
-                  image: matched[0]?.image || `https://images.unsplash.com/${defaultImg}?auto=format&fit=crop&w=900&q=85`,
+                  image: cmsMedia.categoryImages?.[catKey] || matched[0]?.image || defaultCategoryImages[catKey],
                 };
               })
               .filter((c) => c.count > 0);
@@ -1411,7 +1575,7 @@ function App() {
 
         <section className="story-banner">
           <div className="story-image">
-            <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=85" alt="Localbrand craft studio" />
+            <img src={cmsMedia.storyImage || defaultCmsMedia.storyImage} alt="Localbrand craft studio" />
           </div>
           <div className="story-copy">
             <p className="eyebrow">{t.storyEyebrow}</p>
@@ -2157,7 +2321,7 @@ function App() {
       Payments: lang === 'km' ? 'ការទូទាត់ប្រាក់' : 'Payments',
       Reviews: lang === 'km' ? 'មតិអតិថិជន' : 'Reviews',
       Promotions: lang === 'km' ? 'ប្រូម៉ូសិន' : 'Promotions',
-      CMS: lang === 'km' ? 'មាតិកាហាង' : 'Store Pages',
+      CMS: lang === 'km' ? 'រូបភាព & ទំព័រហាង' : 'Storefront Media',
       Reports: lang === 'km' ? 'របាយការណ៍' : 'Reports',
       Settings: lang === 'km' ? 'ការកំណត់' : 'Settings',
     };
@@ -2171,7 +2335,7 @@ function App() {
       Payments: 'card',
       Reviews: 'spark',
       Promotions: 'tag',
-      CMS: 'box',
+      CMS: 'image',
       Reports: 'chart',
       Settings: 'settings',
     };
@@ -2478,15 +2642,28 @@ function App() {
                     : sectionData?.description}
                 </p>
               </div>
-              {backendStatus.dbConnected && (
-                <div className="admin-title-actions">
-                  {(adminSection === 'Overview' || adminSection === 'Products' || adminSection === 'Categories') && (
-                    <button type="button" className="admin-add-btn" onClick={() => openProductEditor(null)}>
-                      + {lang === 'km' ? 'បន្ថែមទំនិញថ្មី' : 'Add Product'}
-                    </button>
-                  )}
-                </div>
-              )}
+              <div className="admin-title-actions">
+                {adminSection === 'Overview' && (
+                  <button type="button" className="admin-secondary-btn" onClick={() => setAdminSection('CMS')}>
+                    <Icon name="image" size={15} /> {lang === 'km' ? 'កែរូបភាពហាង' : 'Storefront Media'}
+                  </button>
+                )}
+                {adminSection === 'CMS' && (
+                  <button
+                    type="button"
+                    className="admin-add-btn"
+                    disabled={savingCms}
+                    onClick={() => handleSaveCmsMedia()}
+                  >
+                    <Icon name="check" size={15} /> {savingCms ? (lang === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...') : (lang === 'km' ? 'រក្សាទុករូបភាពទាំងអស់' : 'Save Storefront Media')}
+                  </button>
+                )}
+                {backendStatus.dbConnected && (adminSection === 'Overview' || adminSection === 'Products' || adminSection === 'Categories') && (
+                  <button type="button" className="admin-add-btn" onClick={() => openProductEditor(null)}>
+                    + {lang === 'km' ? 'បន្ថែមទំនិញថ្មី' : 'Add Product'}
+                  </button>
+                )}
+              </div>
             </div>
 
             {adminSection === 'Overview' ? (
@@ -2637,6 +2814,198 @@ function App() {
                   })}
                 </section>
               </>
+            ) : adminSection === 'CMS' ? (
+              <div className="admin-cms-wrap">
+                <section className="admin-panel">
+                  <div className="admin-panel-heading">
+                    <div>
+                      <h2>{lang === 'km' ? 'រូបភាព Hero & Brand Story លើទំព័រដើម' : 'Homepage Hero & Brand Story Banners'}</h2>
+                      <p>{lang === 'km' ? 'អ្នកអាចបង្ហោះរូបពីកុំព្យូទ័រ/ទូរស័ព្ទ ឬបិទភ្ជាប់ Link URL បានដោយផ្ទាល់។' : 'Upload photos directly from your device or paste any image URL.'}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const reset = normalizeCmsClient(defaultCmsMedia);
+                        setCmsDraft(reset);
+                      }}
+                    >
+                      ↺ {lang === 'km' ? 'ដាក់រូបដើមវិញ' : 'Reset Draft to Defaults'}
+                    </button>
+                  </div>
+
+                  <div className="admin-cms-banners">
+                    <article className="admin-cms-card">
+                      <div className="admin-cms-preview">
+                        <img src={cmsDraft.heroImage || defaultCmsMedia.heroImage} alt="Hero banner preview" />
+                        <span className="admin-cms-badge">HERO BANNER · 01</span>
+                      </div>
+                      <div className="admin-cms-body">
+                        <h3>{lang === 'km' ? 'រូបភាពធំលើគេ (Hero Image)' : 'Homepage Hero Image'}</h3>
+                        <p>{lang === 'km' ? 'បង្ហាញនៅផ្នែកខាងលើបំផុតនៃទំព័រដើម។' : 'Main visual shown at the top of the storefront.'}</p>
+                        <label className="admin-cms-label">
+                          {lang === 'km' ? 'ចំណងជើងលើរូប (ស្រេចចិត្ត)' : 'Hero Caption Badge (Optional)'}
+                          <input
+                            value={cmsDraft.heroCaption || ''}
+                            placeholder={t.heroCaption}
+                            onChange={(e) => setCmsDraft((c) => ({ ...c, heroCaption: e.target.value }))}
+                          />
+                        </label>
+                        <label className="admin-cms-label">
+                          {lang === 'km' ? 'តំណរូបភាព URL' : 'Image URL'}
+                          <input
+                            value={cmsDraft.heroImage || ''}
+                            placeholder="https://..."
+                            onChange={(e) => setCmsDraft((c) => ({ ...c, heroImage: e.target.value }))}
+                          />
+                        </label>
+                        <div className="admin-cms-actions">
+                          <label className="admin-upload-btn">
+                            <Icon name="upload" size={14} />
+                            <span>{uploadingMediaKey === 'heroImage' ? (lang === 'km' ? 'កំពុងអាន...' : 'Loading...') : (lang === 'km' ? 'ជ្រើសរូបពីម៉ាស៊ីន' : 'Upload Photo')}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              onChange={(e) => {
+                                handleMediaFileUpload(e.target.files?.[0], 'heroImage');
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="admin-view-btn"
+                            onClick={() => setCmsDraft((c) => ({ ...c, heroImage: defaultCmsMedia.heroImage, heroCaption: '' }))}
+                          >
+                            ↺ {lang === 'km' ? 'លំនាំដើម' : 'Default'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+
+                    <article className="admin-cms-card">
+                      <div className="admin-cms-preview">
+                        <img src={cmsDraft.storyImage || defaultCmsMedia.storyImage} alt="Brand story preview" />
+                        <span className="admin-cms-badge">BRAND STORY · STUDIO</span>
+                      </div>
+                      <div className="admin-cms-body">
+                        <h3>{lang === 'km' ? 'រូបភាពផ្នែក Brand Story ("ទិញតិច. ស្រឡាញ់យូរអង្វែង.")' : 'Brand Story Banner Image'}</h3>
+                        <p>{lang === 'km' ? 'បង្ហាញនៅផ្នែករឿងរ៉ាវម៉ាកយីហោលើទំព័រដើម។' : 'Displayed in the editorial "Buy less. Love longer." section.'}</p>
+                        <label className="admin-cms-label">
+                          {lang === 'km' ? 'តំណរូបភាព URL' : 'Image URL'}
+                          <input
+                            value={cmsDraft.storyImage || ''}
+                            placeholder="https://..."
+                            onChange={(e) => setCmsDraft((c) => ({ ...c, storyImage: e.target.value }))}
+                          />
+                        </label>
+                        <div className="admin-cms-actions">
+                          <label className="admin-upload-btn">
+                            <Icon name="upload" size={14} />
+                            <span>{uploadingMediaKey === 'storyImage' ? (lang === 'km' ? 'កំពុងអាន...' : 'Loading...') : (lang === 'km' ? 'ជ្រើសរូបពីម៉ាស៊ីន' : 'Upload Photo')}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              onChange={(e) => {
+                                handleMediaFileUpload(e.target.files?.[0], 'storyImage');
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="admin-view-btn"
+                            onClick={() => setCmsDraft((c) => ({ ...c, storyImage: defaultCmsMedia.storyImage }))}
+                          >
+                            ↺ {lang === 'km' ? 'លំនាំដើម' : 'Default'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <section className="admin-panel" style={{ marginTop: '22px' }}>
+                  <div className="admin-panel-heading">
+                    <div>
+                      <h2>{lang === 'km' ? 'រូបភាពប្រភេទទំនិញ (Explore by Category)' : 'Category Cover Images'}</h2>
+                      <p>{lang === 'km' ? 'បើទុកទទេ ប្រព័ន្ធនឹងទាញយករូបទំនិញដំបូងក្នុងប្រភេទនោះដោយស្វ័យប្រវត្តិ។' : 'Leave blank to automatically use the 1st product photo in that category.'}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-add-btn"
+                      disabled={savingCms}
+                      onClick={() => handleSaveCmsMedia()}
+                    >
+                      <Icon name="check" size={15} /> {savingCms ? (lang === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...') : (lang === 'km' ? 'រក្សាទុកទាំងអស់' : 'Save Changes')}
+                    </button>
+                  </div>
+
+                  <div className="admin-cms-categories">
+                    {[
+                      ['Bags', lang === 'km' ? 'កាតាប & កាបូប' : 'Bags'],
+                      ['Clothing', lang === 'km' ? 'សម្លៀកបំពាក់' : 'Clothing'],
+                      ['Shoes', lang === 'km' ? 'ស្បែកជើង' : 'Shoes'],
+                      ['Accessories', lang === 'km' ? 'គ្រឿងតុបតែង' : 'Accessories'],
+                      ['Travel', lang === 'km' ? 'ធ្វើដំណើរ' : 'Travel'],
+                    ].map(([catKey, labelKm]) => {
+                      const customVal = cmsDraft.categoryImages?.[catKey] || '';
+                      const matched = liveProducts.filter((p) => p.category === catKey);
+                      const resolvedPreview = customVal || matched[0]?.image || defaultCategoryImages[catKey];
+                      return (
+                        <article className="admin-cms-cat-card" key={catKey}>
+                          <div className="admin-cms-cat-preview">
+                            <img src={resolvedPreview} alt={catKey} />
+                            <span className={`admin-cms-tag ${customVal ? 'is-custom' : ''}`}>
+                              {customVal ? (lang === 'km' ? 'រូបផ្ទាល់ខ្លួន' : 'Custom') : (lang === 'km' ? 'ស្វ័យប្រវត្តិ' : 'Auto')}
+                            </span>
+                          </div>
+                          <div className="admin-cms-cat-body">
+                            <strong>{catKey} · {labelKm}</strong>
+                            <small>{matched.length} {lang === 'km' ? 'មុខទំនិញ' : 'products'}</small>
+                            <input
+                              value={customVal}
+                              placeholder={lang === 'km' ? 'បិទភ្ជាប់ Link URL ឬបង្ហោះរូប...' : 'Paste image URL or upload...'}
+                              onChange={(e) => setCmsDraft((c) => ({
+                                ...c,
+                                categoryImages: { ...c.categoryImages, [catKey]: e.target.value },
+                              }))}
+                            />
+                            <div className="admin-cms-actions">
+                              <label className="admin-upload-btn is-compact">
+                                <Icon name="upload" size={13} />
+                                <span>{uploadingMediaKey === `category-${catKey}` ? '...' : (lang === 'km' ? 'បង្ហោះរូប' : 'Upload')}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  hidden
+                                  onChange={(e) => {
+                                    handleMediaFileUpload(e.target.files?.[0], `category-${catKey}`);
+                                    e.target.value = '';
+                                  }}
+                                />
+                              </label>
+                              {customVal && (
+                                <button
+                                  type="button"
+                                  className="admin-view-btn"
+                                  onClick={() => setCmsDraft((c) => ({
+                                    ...c,
+                                    categoryImages: { ...c.categoryImages, [catKey]: '' },
+                                  }))}
+                                >
+                                  ↺ Auto
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
             ) : (
               <section className="admin-panel">
                 <div className="admin-panel-heading">
@@ -3092,16 +3461,31 @@ function App() {
                 Color
                 <input name="color" placeholder="Midnight Blue" defaultValue={editingProduct?.color || ''} />
               </label>
-              <label className="form-span">
-                Image URL *
-                <input
-                  name="image"
-                  required
-                  placeholder="https://images.unsplash.com/..."
-                  defaultValue={editingProduct?.image || 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85'}
-                  onChange={(e) => setProductFormImage(e.target.value)}
-                />
-              </label>
+              <div className="form-span admin-image-input-wrap">
+                <label>
+                  Image URL *
+                  <input
+                    name="image"
+                    required
+                    placeholder="https://images.unsplash.com/..."
+                    value={productFormImage}
+                    onChange={(e) => setProductFormImage(e.target.value)}
+                  />
+                </label>
+                <label className="admin-upload-btn">
+                  <Icon name="upload" size={14} />
+                  <span>{uploadingMediaKey === 'product' ? (lang === 'km' ? 'កំពុងអាន...' : 'Reading...') : (lang === 'km' ? 'បង្ហោះរូបពីម៉ាស៊ីន' : 'Upload Photo')}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      handleMediaFileUpload(e.target.files?.[0], 'product');
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
               <label className="form-span">
                 Description (EN)
                 <input name="description" placeholder="Thoughtfully made everyday piece." defaultValue={editingProduct?.description || ''} />

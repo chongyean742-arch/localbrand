@@ -73,9 +73,11 @@ export const api = {
   getMyOrders: (token) => request('/orders/mine', { token }),
   trackOrder: (orderNumber) => request(`/orders/track/${encodeURIComponent(orderNumber)}`),
   subscribeNewsletter: (payload) => request('/subscribers', { method: 'POST', body: payload }),
+  getCmsMedia: () => request('/cms'),
+  updateCmsMedia: (payload, token) => request('/cms', { method: 'PUT', body: payload, token, timeoutMs: 15000 }),
   getAdminOverview: (token) => request('/admin/overview', { token }),
-  createAdminProduct: (payload, token) => request('/products', { method: 'POST', body: payload, token }),
-  updateAdminProduct: (id, payload, token) => request(`/products/${id}`, { method: 'PUT', body: payload, token }),
+  createAdminProduct: (payload, token) => request('/products', { method: 'POST', body: payload, token, timeoutMs: 15000 }),
+  updateAdminProduct: (id, payload, token) => request(`/products/${id}`, { method: 'PUT', body: payload, token, timeoutMs: 15000 }),
   deleteAdminProduct: (id, token) => request(`/products/${id}`, { method: 'DELETE', token }),
   updateOrderStatus: (orderNumber, payload, token) =>
     request(`/admin/orders/${encodeURIComponent(orderNumber)}/status`, {

@@ -1,10 +1,12 @@
 import express from 'express';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
+import Setting from '../models/Setting.js';
 import User from '../models/User.js';
 import Subscriber from '../models/Subscriber.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAdmin } from '../middleware/auth.js';
+import { CMS_SETTING_KEY, normalizeCmsMedia } from './cms.js';
 
 const router = express.Router();
 
@@ -16,11 +18,12 @@ router.get('/overview', async (_req, res) => {
   }
 
   try {
-    const [products, orders, users, subscribers] = await Promise.all([
+    const [products, orders, users, subscribers, cmsDoc] = await Promise.all([
       Product.find().sort({ id: 1 }).lean(),
       Order.find().sort({ createdAt: -1 }).lean(),
       User.find({ role: 'customer' }).select('-passwordHash').sort({ createdAt: -1 }).lean(),
       Subscriber.find().sort({ createdAt: -1 }).lean(),
+      Setting.findOne({ key: CMS_SETTING_KEY }).lean(),
     ]);
 
     const activeOrders = orders.filter((o) => o.status !== 'Cancelled');
@@ -66,6 +69,7 @@ router.get('/overview', async (_req, res) => {
       products,
       customers: Array.from(customerSpend.values()),
       subscribers,
+      cms: normalizeCmsMedia(cmsDoc?.value || {}),
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });

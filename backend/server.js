@@ -8,6 +8,7 @@ import productRoutes from './routes/products.js';
 import authRoutes from './routes/auth.js';
 import orderRoutes from './routes/orders.js';
 import adminRoutes from './routes/admin.js';
+import cmsRoutes from './routes/cms.js';
 import subscriberRoutes from './routes/subscribers.js';
 
 const app = express();
@@ -28,7 +29,7 @@ app.use(cors({
   },
 }));
 
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '8mb' }));
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -45,6 +46,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/cms', cmsRoutes);
 app.use('/api/subscribers', subscriberRoutes);
 
 app.use((err, _req, res, _next) => {
