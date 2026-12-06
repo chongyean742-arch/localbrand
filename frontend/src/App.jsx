@@ -281,6 +281,13 @@ const hashPassword = async (password, salt) => {
   return Array.from(new Uint8Array(bits), (byte) => byte.toString(16).padStart(2, '0')).join('');
 };
 
+const isAdminRoute = () => {
+  if (typeof window === 'undefined') return false;
+  const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace(/\/+$/, '').toLowerCase();
+  return pathname.endsWith('/admin') || hash === '#/admin';
+};
+
 const Icon = ({ name, size = 19 }) => {
   const paths = {
     bag: <><path d="M5 8h14l1 13H4L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
@@ -294,6 +301,17 @@ const Icon = ({ name, size = 19 }) => {
     minus: <path d="M5 12h14" />,
     check: <path d="m5 12 4 4L19 6" />,
     spark: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" /><path d="m19 15 1 2.5 2 1-2 1-1 2.5-1-2.5-2-1 2-1 1-2.5Z" /></>,
+    dashboard: <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>,
+    box: <><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" /><path d="m12 12 8-4.5M12 12v9M12 12 4 7.5" /></>,
+    tag: <><path d="M12 2H2v10l9.3 9.3a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8L12 2Z" /><circle cx="7" cy="7" r="1.5" /></>,
+    truck: <><path d="M10 17h4V5H2v12h3" /><path d="M20 17h2v-5l-3-4h-5v9h2" /><circle cx="7.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
+    card: <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></>,
+    chart: <><path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" /></>,
+    shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></>,
+    eye: <><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></>,
+    logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 };
@@ -318,7 +336,12 @@ function App() {
   const [products, setProducts] = useState(fallbackProducts);
   const [backendStatus, setBackendStatus] = useState({ checked: false, online: false, dbConnected: false, dbError: '' });
 
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState(() => {
+    if (isAdminRoute()) {
+      return readSaved('localbrand-admin-token', '') ? 'admin' : 'admin-login';
+    }
+    return 'home';
+  });
   const [cart, setCart] = useState(() => readSaved('localbrand-cart', []));
   const [wishlist, setWishlist] = useState(() => readSaved('localbrand-wishlist', []));
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -346,6 +369,10 @@ function App() {
   const [adminAuthenticated, setAdminAuthenticated] = useState(() => Boolean(readSaved('localbrand-admin-token', '')));
   const [adminOverview, setAdminOverview] = useState(null);
   const [adminProductModal, setAdminProductModal] = useState(false);
+  const [adminLoginError, setAdminLoginError] = useState('');
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
+  const [adminMobileOpen, setAdminMobileOpen] = useState(false);
 
   // Cambodia Localization States
   const [shippingCarrier, setShippingCarrier] = useState('VET');
@@ -448,11 +475,28 @@ function App() {
             setAdminToken('');
             setAdminAuthenticated(false);
             localStorage.removeItem('localbrand-admin-token');
+            setPage('admin-login');
           }
         });
     }
     return () => { active = false; };
   }, [page, adminAuthenticated, adminToken, backendStatus.online, backendStatus.dbConnected]);
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      if (isAdminRoute()) {
+        setPage(readSaved('localbrand-admin-token', '') ? 'admin' : 'admin-login');
+      } else {
+        setPage((curr) => (curr === 'admin' || curr === 'admin-login') ? 'home' : curr);
+      }
+    };
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    return () => {
+      window.removeEventListener('popstate', handleRouteChange);
+      window.removeEventListener('hashchange', handleRouteChange);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -503,11 +547,24 @@ function App() {
     return filtered;
   }, [products, category, search, sort]);
 
+  const basePath = (import.meta.env.BASE_URL || '/localbrand/').replace(/\/+$/, '');
+
   const go = (nextPage) => {
     setPage(nextPage);
     setMobileMenuOpen(false);
+    setAdminMobileOpen(false);
     setSelectedProduct(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (typeof window !== 'undefined') {
+      const wantsAdmin = nextPage === 'admin' || nextPage === 'admin-login';
+      const targetUrl = wantsAdmin ? `${basePath}/admin` : `${basePath}/`;
+      const currentClean = window.location.pathname.replace(/\/+$/, '');
+      const targetClean = targetUrl.replace(/\/+$/, '');
+      if (currentClean !== targetClean || (!wantsAdmin && window.location.hash === '#/admin')) {
+        window.history.pushState({ page: nextPage }, '', targetUrl);
+      }
+    }
   };
 
   const addToCart = (product, quantity = 1) => {
@@ -703,6 +760,7 @@ function App() {
 
   const handleAdminLogin = async (event) => {
     event.preventDefault();
+    setAdminLoginError('');
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email') || '').trim();
     const password = String(form.get('password') || '');
@@ -728,7 +786,9 @@ function App() {
         go('admin');
         return;
       }
-      setNotice(error.message || 'Invalid admin credentials');
+      const msg = error.message || 'Invalid admin credentials';
+      setAdminLoginError(msg);
+      setNotice(msg);
     }
   };
 
@@ -850,11 +910,6 @@ function App() {
     setCategory(selectedCategory);
     setSearch('');
     go('shop');
-  };
-
-  const openAdmin = () => {
-    setAdminSection('Overview');
-    go(adminAuthenticated ? 'admin' : 'admin-login');
   };
 
   const KhqrCard = ({ amount, orderId, method = 'KHQR' }) => (
@@ -1795,34 +1850,88 @@ function App() {
     </main>
   );
 
+  const adminLogout = () => {
+    setAdminAuthenticated(false);
+    setAdminToken('');
+    setAdminOverview(null);
+    localStorage.removeItem('localbrand-admin-token');
+    setNotice(lang === 'km' ? 'បានចាកចេញពី Admin' : 'Signed out of Admin');
+    go('admin-login');
+  };
+
   const AdminLoginPage = () => (
     <main className="admin-login-page">
+      <div className="hero-glow-orb hero-glow-orb-1" />
+      <div className="hero-glow-orb hero-glow-orb-2" />
+      <div className="admin-login-topbar">
+        <button
+          type="button"
+          className="admin-ghost-pill"
+          onClick={() => setLang((curr) => curr === 'km' ? 'en' : 'km')}
+        >
+          {lang === 'km' ? '🇰🇭 ខ្មែរ' : '🇺🇸 English'}
+        </button>
+        <button
+          type="button"
+          className="admin-ghost-pill"
+          onClick={() => setTheme((curr) => curr === 'light' ? 'dark' : 'light')}
+        >
+          {theme === 'light' ? '☀️ Light' : '🌙 Dark'}
+        </button>
+      </div>
       <div className="admin-login-card animate-scale-up">
+        <div className="admin-login-shield">
+          <Icon name="shield" size={26} />
+        </div>
         <button type="button" className="admin-login-brand" onClick={() => go('home')}>
           localbrand<span>.</span>
         </button>
         <div className="admin-login-badge">
-          <span>🔐</span> STUDIO ADMIN · NODE.JS + MONGODB
+          STUDIO ADMIN PORTAL · {backendStatus.dbConnected ? 'MONGODB LIVE' : 'NODE.JS API'}
         </div>
-        <h1>Welcome back<span>.</span></h1>
+        <h1>{lang === 'km' ? 'សូមស្វាគមន៍ Admin' : 'Admin Sign In'}<span>.</span></h1>
         <p className="admin-login-copy">
-          {lang === 'km' ? 'ចូលគ្រប់គ្រងហាង ទំនិញ និងការដឹកជញ្ជូន។' : 'Sign in to manage products, orders & payments.'}
+          {lang === 'km' ? 'ចូលគ្រប់គ្រងហាង ទំនិញ ការកុម្ម៉ង់ និងប្រព័ន្ធទូទាត់ KHQR។' : 'Authenticate to access real-time orders, inventory & analytics.'}
         </p>
+
+        {adminLoginError && (
+          <div className="admin-login-error" role="alert">
+            <span>⚠️</span> {adminLoginError}
+          </div>
+        )}
+
         <form onSubmit={handleAdminLogin}>
           <label>
-            {lang === 'km' ? 'អ៊ីមែល (Email address)' : 'Email address'}
-            <input name="email" required type="email" defaultValue="admin@localbrand.com.kh" placeholder="admin@localbrand.com.kh" />
+            {lang === 'km' ? 'អ៊ីមែល (Admin Email)' : 'Admin Email'}
+            <input name="email" required type="email" autoComplete="username" defaultValue="admin@localbrand.com.kh" placeholder="admin@localbrand.com.kh" />
           </label>
           <label>
             {lang === 'km' ? 'ពាក្យសម្ងាត់ (Password)' : 'Password'}
-            <input name="password" required type="password" minLength="6" defaultValue="admin123" placeholder="Your password" />
+            <div className="admin-password-wrap">
+              <input
+                name="password"
+                required
+                type={showAdminPassword ? 'text' : 'password'}
+                minLength="6"
+                autoComplete="current-password"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                className="admin-eye-btn"
+                aria-label="Toggle password visibility"
+                onClick={() => setShowAdminPassword((prev) => !prev)}
+              >
+                <Icon name="eye" size={18} />
+              </button>
+            </div>
           </label>
           <button className="button button-dark full-button" type="submit">
-            {lang === 'km' ? 'ចូលប្រព័ន្ធគ្រប់គ្រង' : 'Sign in to your store'} <Icon name="arrow" size={16} />
+            {lang === 'km' ? 'ចូលប្រព័ន្ធគ្រប់គ្រង' : 'Sign in to Studio'} <Icon name="arrow" size={16} />
           </button>
         </form>
         <button type="button" className="admin-login-back-btn" onClick={() => go('home')}>
-          ← {lang === 'km' ? 'ត្រឡប់ទៅកាន់ហាងទំនិញវិញ' : 'Back to store'}
+          ← {lang === 'km' ? 'ត្រឡប់ទៅកាន់ហាងទំនិញវិញ' : 'Back to storefront'}
         </button>
       </div>
     </main>
@@ -1835,67 +1944,115 @@ function App() {
     const liveSubscribers = adminOverview?.subscribers || [];
     const metrics = adminOverview?.metrics;
 
+    const totalOrders = metrics?.ordersCount ?? liveOrders.length;
+    const vetCount = metrics?.vetCount ?? 0;
+    const jntCount = metrics?.jntCount ?? 0;
+    const carrierTotal = Math.max(1, vetCount + jntCount);
+    const vetPct = Math.round((vetCount / carrierTotal) * 100);
+    const jntPct = vetCount + jntCount > 0 ? 100 - vetPct : 0;
+
+    const prepaidCount = metrics?.prepaidCount ?? 0;
+    const codCount = metrics?.codCount ?? 0;
+    const payTotal = Math.max(1, prepaidCount + codCount);
+    const prepaidPct = Math.round((prepaidCount / payTotal) * 100);
+    const codPct = prepaidCount + codCount > 0 ? 100 - prepaidPct : 0;
+
+    const avgOrderValue = totalOrders > 0 ? (metrics?.totalSales ?? 0) / totalOrders : 0;
+
+    const adminIconMap = {
+      Overview: 'dashboard',
+      Products: 'box',
+      Categories: 'tag',
+      Orders: 'truck',
+      Customers: 'users',
+      Payments: 'card',
+      Reviews: 'spark',
+      Promotions: 'tag',
+      CMS: 'box',
+      Reports: 'chart',
+      Settings: 'settings',
+    };
+
     const orderRows = liveOrders.length
       ? liveOrders.map((o) => [
         `#${o.orderNumber}`,
         `${o.customerName} (${o.selectedProvince?.split(' ')[0] || 'KH'})`,
         o.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express',
-        `${o.paymentMethod} (${o.paymentStatus})`,
+        `${o.paymentMethod}`,
+        o.paymentStatus || 'Pending',
         money(o.total),
         o.status,
       ])
-      : [['#VET-KH10481', 'ចាន់ សុខា (Phnom Penh)', 'VET Express', 'ABA KHQR', '$273.00', 'Processing']];
+      : [['#VET-KH10481', 'ចាន់ សុខា (Phnom Penh)', 'VET Express', 'ABA KHQR', 'Paid', '$273.00', 'Processing']];
 
     const data = {
       Products: {
-        description: 'Manage your live MongoDB store catalog.',
+        description: lang === 'km' ? 'គ្រប់គ្រងបញ្ជីទំនិញ និងស្តុកក្នុង MongoDB Atlas។' : 'Manage your live MongoDB store catalog & inventory.',
         columns: ['Product', 'Category', 'Price', 'Stock', 'Status', ...(backendStatus.dbConnected ? ['Action'] : [])],
         rows: liveProducts.map((p) => [
-          p.name,
+          `__PROD__${p.id}__${p.name}`,
           p.category,
-          money(p.price),
-          p.stock,
+          `${money(p.price)} (${toRiel(p.price)})`,
+          `__STOCK__${p.stock}`,
           p.tag,
           ...(backendStatus.dbConnected ? [`__DELETE__${p.id}`] : []),
         ]),
       },
-      Categories: { description: 'Collections across Localbrand Cambodia.', columns: ['Category', 'Products', 'Visibility'], rows: [['Bags', liveProducts.filter((p) => p.category === 'Bags').length, 'Published'], ['Clothing', liveProducts.filter((p) => p.category === 'Clothing').length, 'Published'], ['Shoes', liveProducts.filter((p) => p.category === 'Shoes').length, 'Published'], ['Accessories', liveProducts.filter((p) => p.category === 'Accessories').length, 'Published'], ['Travel', liveProducts.filter((p) => p.category === 'Travel').length, 'Published']] },
+      Categories: {
+        description: 'Collections across Localbrand Cambodia.',
+        columns: ['Category', 'Products', 'Visibility'],
+        rows: [
+          ['Bags', liveProducts.filter((p) => p.category === 'Bags').length, 'Published'],
+          ['Clothing', liveProducts.filter((p) => p.category === 'Clothing').length, 'Published'],
+          ['Shoes', liveProducts.filter((p) => p.category === 'Shoes').length, 'Published'],
+          ['Accessories', liveProducts.filter((p) => p.category === 'Accessories').length, 'Published'],
+          ['Travel', liveProducts.filter((p) => p.category === 'Travel').length, 'Published'],
+        ],
+      },
       Orders: {
-        description: 'Live orders from MongoDB via VET Express & J&T Express.',
-        columns: ['Order', 'Customer', 'Carrier', 'Payment', 'Total', 'Status'],
+        description: lang === 'km' ? 'រាល់ការកុម្ម៉ង់តាម VET Express & J&T Express ពី MongoDB។' : 'Live orders from MongoDB via VET Express & J&T Express.',
+        columns: ['Order', 'Customer', 'Carrier', 'Method', 'Payment Status', 'Total', 'Status'],
         rows: orderRows,
       },
       Customers: {
         description: 'Customer records from checkout & registrations.',
-        columns: ['Customer', 'Phone/Telegram', 'Province', 'Spent'],
+        columns: ['Customer', 'Phone / Telegram', 'Province', 'Spent'],
         rows: liveCustomers.length
           ? liveCustomers.map((c) => [c.name, c.phone, c.province, money(c.spent)])
           : [['ចាន់ សុខា', '012 888 999', 'Phnom Penh', '$482.00']],
       },
       Payments: {
-        description: 'KHQR, ABA, ACLEDA, and COD order payments.',
+        description: 'KHQR, ABA, ACLEDA, and COD payment reconciliation.',
         columns: ['Order Ref', 'Method', 'Amount', 'Payment Status'],
         rows: liveOrders.length
-          ? liveOrders.map((o) => [`#${o.orderNumber}`, o.paymentMethod, money(o.total), o.paymentStatus])
+          ? liveOrders.map((o) => [`#${o.orderNumber}`, o.paymentMethod, money(o.total), o.paymentStatus || 'Pending'])
           : [['#VET-KH10481', 'KHQR', '$273.00', 'Paid']],
       },
-      Reviews: { description: 'Customer reviews & feedback.', columns: ['Customer', 'Product', 'Rating', 'Date', 'Status'], rows: [['សុខា ភ្នំពេញ', 'The Everyday Tote', '★★★★★', 'Today', 'Published'], ['វិសាល សៀមរាប', 'Everyday Mini Crossbody', '★★★★☆', 'Yesterday', 'Pending']] },
+      Reviews: {
+        description: 'Customer reviews & feedback.',
+        columns: ['Customer', 'Product', 'Rating', 'Date', 'Status'],
+        rows: [['សុខា ភ្នំពេញ', 'The Everyday Tote', '★★★★★', 'Today', 'Published'], ['វិសាល សៀមរាប', 'Everyday Mini Crossbody', '★★★★☆', 'Yesterday', 'Pending']],
+      },
       Promotions: {
         description: `Discount codes & ${liveSubscribers.length} newsletter subscribers.`,
         columns: ['Code / Subscriber', 'Offer / Contact', 'Usage', 'Status'],
         rows: [
           ['WELCOME10', '10% off first order', 'Active campaign', 'Active'],
-          ...liveSubscribers.slice(0, 5).map((s) => ['Subscriber', s.contact, s.lang?.toUpperCase() || 'KM', 'Active']),
+          ...liveSubscribers.slice(0, 8).map((s) => ['Subscriber', s.contact, s.lang?.toUpperCase() || 'KM', 'Active']),
         ],
       },
-      CMS: { description: 'Content management across pages.', columns: ['Page', 'Last updated', 'Visibility'], rows: [['Home banner', 'Today', 'Published'], ['About us', 'Sep 28, 2026', 'Published']] },
+      CMS: {
+        description: 'Content management across storefront pages.',
+        columns: ['Page', 'Last updated', 'Visibility'],
+        rows: [['Home banner', 'Today', 'Published'], ['About us', 'Sep 28, 2026', 'Published'], ['Cambodia Delivery Policy', 'Today', 'Published']],
+      },
       Reports: {
         description: 'Live MongoDB sales & logistics analytics.',
         columns: ['Report', 'Metric', 'Result', 'Breakdown'],
         rows: [
           ['Total Revenue', 'MongoDB Orders', money(metrics?.totalSales ?? 0), toRiel(metrics?.totalSales ?? 0)],
-          ['VET vs J&T', 'Courier Split', `${metrics?.vetCount ?? 0} VET · ${metrics?.jntCount ?? 0} J&T`, 'Cambodia'],
-          ['Payment Ratio', 'Prepaid vs COD', `${metrics?.prepaidCount ?? 0} KHQR/Bank · ${metrics?.codCount ?? 0} COD`, 'Verified'],
+          ['VET vs J&T', 'Courier Split', `${vetCount} VET · ${jntCount} J&T`, `${vetPct}% / ${jntPct}%`],
+          ['Payment Ratio', 'Prepaid vs COD', `${prepaidCount} KHQR/Bank · ${codCount} COD`, `${prepaidPct}% / ${codPct}%`],
         ],
       },
       Settings: {
@@ -1904,26 +2061,49 @@ function App() {
         rows: [
           ['Node.js Backend API', backendStatus.online ? 'Connected (Port 5000 / API)' : 'Not Running', backendStatus.online ? 'Active' : 'Pending'],
           ['MongoDB Atlas', backendStatus.dbConnected ? 'local.yyvs10a.mongodb.net' : 'Needs <db_password> in backend/.env', backendStatus.dbConnected ? 'Published' : 'Pending'],
+          ['Admin Route', '/localbrand/admin', 'Active'],
           ['Payment Gateways', 'KHQR (Bakong) · ABA · ACLEDA · COD', 'Configured'],
           ['Delivery Partners', 'VET Express & J&T Express (25 Provinces)', 'Configured'],
         ],
       },
     };
-    const sectionData = data[adminSection];
+    const rawSectionData = data[adminSection];
+    const query = adminSearch.trim().toLowerCase();
+    const sectionData = rawSectionData
+      ? {
+        ...rawSectionData,
+        rows: query
+          ? rawSectionData.rows.filter((r) => r.some((cell) => String(cell).toLowerCase().includes(query)))
+          : rawSectionData.rows,
+      }
+      : null;
 
     return (
       <div className="admin-layout">
-        <aside className="admin-sidebar">
-          <button className="admin-brand" onClick={() => go('home')}>
-            localbrand<span>.</span><small>STUDIO ADMIN</small>
-          </button>
+        {adminMobileOpen && (
+          <div className="admin-drawer-backdrop" onClick={() => setAdminMobileOpen(false)} />
+        )}
+        <aside className={`admin-sidebar ${adminMobileOpen ? 'is-open' : ''}`}>
+          <div className="admin-sidebar-head">
+            <button className="admin-brand" onClick={() => go('home')}>
+              localbrand<span>.</span><small>STUDIO ADMIN</small>
+            </button>
+            <button className="admin-drawer-close" aria-label="Close sidebar" onClick={() => setAdminMobileOpen(false)}>
+              <Icon name="close" size={18} />
+            </button>
+          </div>
           <p className="admin-sidebar-label">WORKSPACE</p>
           <nav>
-            {adminLinks.map(([icon, label]) => (
-              <button key={label} className={adminSection === label ? 'admin-link-active' : ''} onClick={() => setAdminSection(label)}>
-                <span className="admin-link-icon">{icon === 'Overview' ? '◫' : icon === 'Products' ? '◇' : icon === 'Categories' ? '▦' : icon === 'Orders' ? '▤' : icon === 'Customers' ? '♙' : icon === 'Payments' ? '＄' : icon === 'Reviews' ? '☆' : icon === 'Promotions' ? '%' : icon === 'CMS' ? '▧' : icon === 'Reports' ? '▥' : '⚙'}</span>
-                {label}
+            {adminLinks.map(([, label]) => (
+              <button
+                key={label}
+                className={adminSection === label ? 'admin-link-active' : ''}
+                onClick={() => { setAdminSection(label); setAdminMobileOpen(false); }}
+              >
+                <span className="admin-link-icon"><Icon name={adminIconMap[label] || 'dashboard'} size={17} /></span>
+                <span>{label}</span>
                 {label === 'Orders' && <span className="admin-nav-count">{liveOrders.length || 0}</span>}
+                {label === 'Products' && <span className="admin-nav-count is-soft">{liveProducts.length}</span>}
               </button>
             ))}
           </nav>
@@ -1932,18 +2112,51 @@ function App() {
               <span className="admin-avatar">A</span>
               <span><strong>Admin Studio</strong><small>Node.js + MongoDB</small></span>
             </div>
-            <button className="back-to-store" onClick={() => go('home')}>←&nbsp; Back to store</button>
+            <div className="admin-sidebar-actions">
+              <button className="back-to-store" onClick={() => go('home')}>← Storefront</button>
+              <button className="admin-signout-btn" onClick={adminLogout}>
+                <Icon name="logout" size={15} /> Sign out
+              </button>
+            </div>
           </div>
         </aside>
+
         <main className="admin-main">
           <header className="admin-topbar">
-            <div className="admin-breadcrumb">Studio <span>/</span> {adminSection}</div>
+            <div className="admin-topbar-left">
+              <button className="admin-mobile-toggle" aria-label="Open sidebar" onClick={() => setAdminMobileOpen(true)}>
+                <Icon name="menu" size={20} />
+              </button>
+              <div className="admin-breadcrumb">
+                <span>Studio</span> / <strong>{adminSection}</strong>
+              </div>
+            </div>
+
+            <div className="admin-topbar-search">
+              <Icon name="search" size={15} />
+              <input
+                aria-label="Filter table"
+                placeholder={lang === 'km' ? 'ស្វែងរកក្នុងតារាង...' : 'Search orders, products...'}
+                value={adminSearch}
+                onChange={(e) => setAdminSearch(e.target.value)}
+              />
+            </div>
+
             <div className="admin-top-actions">
-              <span className="admin-store-status"><i /> {backendStatus.dbConnected ? 'MongoDB Atlas Live' : 'Demo Preview'}</span>
-              <button onClick={() => go('home')}>View store ↗</button>
-              <span className="admin-top-avatar">A</span>
+              <span className={`admin-store-status ${backendStatus.dbConnected ? 'is-live' : ''}`}>
+                <i /> {backendStatus.dbConnected ? 'MongoDB Atlas' : 'Preview'}
+              </span>
+              <button type="button" className="admin-icon-pill" onClick={() => setLang((c) => c === 'km' ? 'en' : 'km')}>
+                {lang === 'km' ? '🇰🇭' : '🇺🇸'}
+              </button>
+              <button type="button" className="admin-icon-pill" onClick={() => setTheme((c) => c === 'light' ? 'dark' : 'light')}>
+                {theme === 'light' ? '☀️' : '🌙'}
+              </button>
+              <button type="button" onClick={() => go('home')}>View store ↗</button>
+              <button type="button" className="admin-top-logout" onClick={adminLogout}>Log out</button>
             </div>
           </header>
+
           <div className="admin-content">
             <div className={`admin-db-banner ${backendStatus.dbConnected ? 'is-ok' : ''}`}>
               <span>
@@ -1951,7 +2164,7 @@ function App() {
                   ? '✅ Connected to MongoDB Atlas (local.yyvs10a.mongodb.net) via Node.js Express API.'
                   : backendStatus.online
                     ? `⚠️ Node.js API is running, but MongoDB Atlas needs your password: ${backendStatus.dbError || 'Update <db_password> in backend/.env and restart server.'}`
-                    : 'ℹ️ Running in offline frontend mode. Start Node.js server (`npm run dev:all`) to connect MongoDB.'}
+                    : 'ℹ️ Running in offline preview mode. Run `npm run dev:all` to connect MongoDB Atlas.'}
               </span>
               {backendStatus.dbConnected && (
                 <button className="admin-add-btn" onClick={() => setAdminProductModal(true)}>
@@ -1962,9 +2175,9 @@ function App() {
 
             <div className="admin-page-title">
               <div>
-                <p className="eyebrow">STUDIO OVERVIEW</p>
-                <h1>{adminSection === 'Overview' ? 'Store Dashboard' : adminSection}<span>.</span></h1>
-                <p>{adminSection === 'Overview' ? 'Real-time store metrics & orders synced with MongoDB.' : sectionData?.description}</p>
+                <p className="eyebrow">LOCALBRAND STUDIO · CAMBODIA</p>
+                <h1>{adminSection === 'Overview' ? (lang === 'km' ? 'ផ្ទាំងគ្រប់គ្រងហាង' : 'Store Overview') : adminSection}<span>.</span></h1>
+                <p>{adminSection === 'Overview' ? (lang === 'km' ? 'ទិន្នន័យលក់ និងការដឹកជញ្ជូនផ្ទាល់ពី MongoDB Atlas។' : 'Real-time store metrics, courier analytics & orders synced with MongoDB.') : sectionData?.description}</p>
               </div>
               {adminSection === 'Products' && backendStatus.dbConnected && (
                 <button className="admin-add-btn" onClick={() => setAdminProductModal(true)}>+ Add Product</button>
@@ -1975,24 +2188,125 @@ function App() {
               <>
                 <div className="admin-metrics">
                   {[
-                    ['Total sales', money(metrics?.totalSales ?? 0), `${metrics?.prepaidCount ?? 0} KHQR/Bank`, '01'],
-                    ['Orders', String(metrics?.ordersCount ?? 0), `${metrics?.vetCount ?? 0} VET · ${metrics?.jntCount ?? 0} J&T`, '02'],
-                    ['Products', String(metrics?.productsCount ?? liveProducts.length), `${metrics?.lowStockCount ?? 0} low stock`, '03'],
-                    ['Customers', String(metrics?.customersCount ?? 0), `${metrics?.subscribersCount ?? 0} subscribers`, '04'],
-                  ].map(([label, number, change, index]) => (
+                    ['Total Sales', money(metrics?.totalSales ?? 0), toRiel(metrics?.totalSales ?? 0), 'card', '01'],
+                    ['Orders', String(totalOrders), `${vetCount} VET · ${jntCount} J&T`, 'truck', '02'],
+                    ['Products', String(metrics?.productsCount ?? liveProducts.length), `${metrics?.lowStockCount ?? 0} low stock`, 'box', '03'],
+                    ['Customers', String(metrics?.customersCount ?? 0), `${metrics?.subscribersCount ?? 0} subscribers`, 'users', '04'],
+                  ].map(([label, number, sub, iconName, index]) => (
                     <article className="admin-metric" key={label}>
-                      <span>{label}<small>{index}</small></span>
+                      <div className="admin-metric-top">
+                        <span className="admin-metric-icon"><Icon name={iconName} size={18} /></span>
+                        <small>{index}</small>
+                      </div>
+                      <span className="admin-metric-label">{label}</span>
                       <strong>{number}</strong>
-                      <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>↗ {change}</p>
+                      <p className="admin-metric-sub">↗ {sub}</p>
                     </article>
                   ))}
                 </div>
+
+                <div className="admin-analytics-grid">
+                  <section className="admin-panel admin-chart-card">
+                    <div className="admin-panel-heading">
+                      <div>
+                        <h2>{lang === 'km' ? 'ចំណូល និងការលក់សរុប' : 'Revenue & Order Velocity'}</h2>
+                        <p>{lang === 'km' ? 'សង្ខេបទិន្នន័យហិរញ្ញវត្ថុ USD & KHR' : 'Store performance across USD & Khmer Riel'}</p>
+                      </div>
+                      <div className="admin-chart-pills">
+                        <span>Avg: {money(avgOrderValue)}</span>
+                      </div>
+                    </div>
+                    <div className="admin-chart-wrap">
+                      <svg viewBox="0 0 600 180" preserveAspectRatio="none" className="admin-area-svg" role="img" aria-label="Sales trajectory chart">
+                        <defs>
+                          <linearGradient id="adminBlueFill" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stopColor="#2563eb" stopOpacity="0.28" />
+                            <stop offset="100%" stopColor="#2563eb" stopOpacity="0.01" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M0 148 C70 132, 110 140, 170 112 C230 85, 270 105, 340 72 C410 42, 470 58, 535 28 L600 18 L600 180 L0 180 Z"
+                          fill="url(#adminBlueFill)"
+                        />
+                        <path
+                          d="M0 148 C70 132, 110 140, 170 112 C230 85, 270 105, 340 72 C410 42, 470 58, 535 28 L600 18"
+                          fill="none"
+                          stroke="#2563eb"
+                          strokeWidth="3.5"
+                          strokeLinecap="round"
+                        />
+                        <circle cx="170" cy="112" r="5" fill="#fff" stroke="#2563eb" strokeWidth="3" />
+                        <circle cx="340" cy="72" r="5" fill="#fff" stroke="#2563eb" strokeWidth="3" />
+                        <circle cx="535" cy="28" r="6" fill="#2563eb" stroke="#fff" strokeWidth="2.5" />
+                      </svg>
+                      <div className="admin-chart-labels">
+                        <span>Week 1</span><span>Week 2</span><span>Week 3</span><span>Week 4</span><span>Live</span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="admin-panel admin-logistics-card">
+                    <div className="admin-panel-heading">
+                      <div>
+                        <h2>{lang === 'km' ? 'ការដឹកជញ្ជូន & ទូទាត់' : 'Cambodia Split'}</h2>
+                        <p>VET Express vs J&T · KHQR vs COD</p>
+                      </div>
+                    </div>
+
+                    <div className="admin-split-group">
+                      <div className="admin-split-row">
+                        <span>VET Express ({vetCount})</span>
+                        <strong>{vetPct}%</strong>
+                      </div>
+                      <div className="admin-progress"><span style={{ width: `${vetPct}%`, background: '#dc2626' }} /></div>
+
+                      <div className="admin-split-row">
+                        <span>J&T Express ({jntCount})</span>
+                        <strong>{jntPct}%</strong>
+                      </div>
+                      <div className="admin-progress"><span style={{ width: `${jntPct}%`, background: '#ea580c' }} /></div>
+
+                      <div className="admin-split-row" style={{ marginTop: '14px' }}>
+                        <span>KHQR / ABA / ACLEDA ({prepaidCount})</span>
+                        <strong>{prepaidPct}%</strong>
+                      </div>
+                      <div className="admin-progress"><span style={{ width: `${prepaidPct}%`, background: '#2563eb' }} /></div>
+
+                      <div className="admin-split-row">
+                        <span>Cash on Delivery ({codCount})</span>
+                        <strong>{codPct}%</strong>
+                      </div>
+                      <div className="admin-progress"><span style={{ width: `${codPct}%`, background: '#16a34a' }} /></div>
+                    </div>
+
+                    <div className="admin-mini-products">
+                      {liveProducts.slice(0, 3).map((p) => (
+                        <div className="admin-mini-prod" key={p.id}>
+                          <img src={p.image} alt="" />
+                          <div>
+                            <strong>{p.name}</strong>
+                            <small>{p.stock} in stock</small>
+                          </div>
+                          <span>{money(p.price)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+
                 <section className="admin-panel" style={{ marginTop: '24px' }}>
                   <div className="admin-panel-heading">
-                    <div><h2>Recent orders</h2><p>Live orders via VET & J&T Express.</p></div>
+                    <div>
+                      <h2>{lang === 'km' ? 'ការកុម្ម៉ង់ថ្មីៗ' : 'Recent Orders'}</h2>
+                      <p>{lang === 'km' ? 'អាចប្តូរស្ថានភាពដឹកជញ្ជូន និងការទូទាត់ប្រាក់ផ្ទាល់នៅទីនេះ។' : 'Update live delivery and payment status directly.'}</p>
+                    </div>
                     <button onClick={() => setAdminSection('Orders')}>All orders →</button>
                   </div>
-                  {AdminTable({ data: data.Orders, interactiveOrders: backendStatus.dbConnected && liveOrders.length > 0 })}
+                  {AdminTable({
+                    data: data.Orders,
+                    interactiveOrders: backendStatus.dbConnected && liveOrders.length > 0,
+                    productsList: liveProducts,
+                  })}
                 </section>
               </>
             ) : (
@@ -2002,7 +2316,8 @@ function App() {
                 </div>
                 {sectionData && AdminTable({
                   data: sectionData,
-                  interactiveOrders: adminSection === 'Orders' && backendStatus.dbConnected && liveOrders.length > 0,
+                  interactiveOrders: (adminSection === 'Orders' || adminSection === 'Payments') && backendStatus.dbConnected && liveOrders.length > 0,
+                  productsList: liveProducts,
                 })}
               </section>
             )}
@@ -2012,38 +2327,97 @@ function App() {
     );
   };
 
-  const AdminTable = ({ data, interactiveOrders = false }) => (
+  const AdminTable = ({ data, interactiveOrders = false, productsList = [] }) => (
     <div className="admin-table-scroll">
       <table className="admin-table">
         <thead>
           <tr>{data.columns.map((column) => <th key={column}>{column}</th>)}</tr>
         </thead>
         <tbody>
-          {data.rows.map((row, index) => (
+          {data.rows.length === 0 ? (
+            <tr>
+              <td colSpan={data.columns.length} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '28px' }}>
+                No matching records found.
+              </td>
+            </tr>
+          ) : data.rows.map((row, index) => (
             <tr key={`${row[0]}-${index}`}>
-              {row.map((cell, cellIndex) => (
-                <td key={`${cell}-${cellIndex}`}>
-                  {typeof cell === 'string' && cell.startsWith('__DELETE__') ? (
-                    <button className="admin-delete-btn" onClick={() => handleDeleteProduct(Number(cell.replace('__DELETE__', '')))}>
-                      Delete
-                    </button>
-                  ) : cellIndex === row.length - 1 && interactiveOrders && data.columns[cellIndex] === 'Status' ? (
-                    <select
-                      className="admin-select-inline"
-                      value={cell}
-                      onChange={(e) => handleUpdateOrderStatus(String(row[0]).replace('#', ''), { status: e.target.value })}
-                    >
-                      {['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
-                        <option key={st} value={st}>{st}</option>
-                      ))}
-                    </select>
-                  ) : cellIndex === row.length - 1 && ['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Paid', 'Pending', 'Active', 'Published'].includes(cell) ? (
-                    <span className={`status-pill ${String(cell).toLowerCase()}`}>{cell}</span>
-                  ) : cellIndex === 0 && data.columns.includes('Product') ? (
-                    <span className="table-product-name">{cell}</span>
-                  ) : cell}
-                </td>
-              ))}
+              {row.map((cell, cellIndex) => {
+                const colName = data.columns[cellIndex];
+                if (typeof cell === 'string' && cell.startsWith('__DELETE__')) {
+                  return (
+                    <td key={`${cell}-${cellIndex}`}>
+                      <button className="admin-delete-btn" onClick={() => handleDeleteProduct(Number(cell.replace('__DELETE__', '')))}>
+                        Delete
+                      </button>
+                    </td>
+                  );
+                }
+                if (typeof cell === 'string' && cell.startsWith('__PROD__')) {
+                  const [, pid, ...rest] = cell.split('__');
+                  const prodName = rest.join('__');
+                  const prod = productsList.find((item) => item.id === Number(pid));
+                  return (
+                    <td key={`${cell}-${cellIndex}`}>
+                      <div className="admin-prod-cell">
+                        {prod?.image && <img src={prod.image} alt="" />}
+                        <div>
+                          <strong>{prodName}</strong>
+                          {prod?.nameKm && <small>{prod.nameKm}</small>}
+                        </div>
+                      </div>
+                    </td>
+                  );
+                }
+                if (typeof cell === 'string' && cell.startsWith('__STOCK__')) {
+                  const count = Number(cell.replace('__STOCK__', ''));
+                  return (
+                    <td key={`${cell}-${cellIndex}`}>
+                      <span className={`status-pill ${count <= 10 ? 'pending' : 'paid'}`}>
+                        {count} left
+                      </span>
+                    </td>
+                  );
+                }
+                if (interactiveOrders && colName === 'Status') {
+                  return (
+                    <td key={`${cell}-${cellIndex}`}>
+                      <select
+                        className="admin-select-inline"
+                        value={cell}
+                        onChange={(e) => handleUpdateOrderStatus(String(row[0]).replace('#', ''), { status: e.target.value })}
+                      >
+                        {['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
+                          <option key={st} value={st}>{st}</option>
+                        ))}
+                      </select>
+                    </td>
+                  );
+                }
+                if (interactiveOrders && colName === 'Payment Status') {
+                  return (
+                    <td key={`${cell}-${cellIndex}`}>
+                      <select
+                        className="admin-select-inline"
+                        value={cell}
+                        onChange={(e) => handleUpdateOrderStatus(String(row[0]).replace('#', ''), { paymentStatus: e.target.value })}
+                      >
+                        {['Pending', 'Paid'].map((st) => (
+                          <option key={st} value={st}>{st}</option>
+                        ))}
+                      </select>
+                    </td>
+                  );
+                }
+                if (['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled', 'Paid', 'Pending', 'Active', 'Published'].includes(cell)) {
+                  return (
+                    <td key={`${cell}-${cellIndex}`}>
+                      <span className={`status-pill ${String(cell).toLowerCase()}`}>{cell}</span>
+                    </td>
+                  );
+                }
+                return <td key={`${cell}-${cellIndex}`}>{cell}</td>;
+              })}
             </tr>
           ))}
         </tbody>
@@ -2065,24 +2439,6 @@ function App() {
       {page === 'admin-login' && AdminLoginPage()}
       {page === 'admin' && AdminPage()}
       {page !== 'admin' && page !== 'admin-login' && Footer()}
-      {page !== 'admin' && page !== 'admin-login' && (
-        <div className="admin-entry">
-          <button onClick={openAdmin}>Store admin <span>↗</span></button>
-        </div>
-      )}
-      {page === 'admin' && (
-        <button
-          className="admin-logout"
-          onClick={() => {
-            setAdminAuthenticated(false);
-            setAdminToken('');
-            localStorage.removeItem('localbrand-admin-token');
-            go('home');
-          }}
-        >
-          Log out&nbsp; ↗
-        </button>
-      )}
 
       {adminProductModal && (
         <div className="modal-backdrop" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setAdminProductModal(false); }}>
