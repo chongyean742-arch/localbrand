@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { api } from './api';
 import './App.css';
 
-const products = [
+const fallbackProducts = [
   { id: 1, name: 'The Everyday Tote', nameKm: 'កាតាបស្បែក The Everyday Tote', category: 'Bags', categoryKm: 'កាតាប & កាបូប', price: 128, oldPrice: 160, image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85', tag: 'Bestseller', tagKm: 'លក់ដាច់បំផុត', color: 'Cognac', colorKm: 'ពណ៌ត្នោត', stock: 18, description: 'A quietly confident carryall, thoughtfully made from supple, responsibly sourced leather.', descriptionKm: 'កាតាបស្បែកប្រណីតរចនាឡើងយ៉ាងផ្ចិតផ្ចង់ សាកសមឥតខ្ចោះសម្រាប់ការប្រើប្រាស់ប្រចាំថ្ងៃ។' },
   { id: 2, name: 'Sculpted Leather Loafer', nameKm: 'ស្បែកជើងស្បែក Sculpted Loafer', category: 'Shoes', categoryKm: 'ស្បែកជើង', price: 145, image: 'https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=900&q=85', tag: 'New', tagKm: 'ថ្មី', color: 'Espresso', colorKm: 'ពណ៌កាហ្វេ', stock: 12, description: 'A modern classic with a softly structured shape and considered details.', descriptionKm: 'ស្បែកជើងស្បែកទាន់សម័យ ស្រាលស្រទន់ ផាសុកភាពខ្ពស់ និងរចនាយ៉ាងប្រណីត។' },
   { id: 3, name: 'The Weekender', nameKm: 'កាបូបធ្វើដំណើរ The Weekender', category: 'Travel', categoryKm: 'ធ្វើដំណើរ', price: 215, oldPrice: 260, image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85', tag: 'Limited', tagKm: 'ចំនួនកំណត់', color: 'Olive', colorKm: 'ពណ៌បៃតងអូលីវ', stock: 7, description: 'Room for the long way round. Our durable weekender makes every departure feel considered.', descriptionKm: 'កាបូបធ្វើដំណើរធន់រឹងមាំ ផ្ទុកសម្ភារបានច្រើន សាកសមសម្រាប់ការដើរកម្សាន្តចុងសប្តាហ៍។' },
@@ -314,6 +315,9 @@ function App() {
     }
   });
 
+  const [products, setProducts] = useState(fallbackProducts);
+  const [backendStatus, setBackendStatus] = useState({ checked: false, online: false, dbConnected: false, dbError: '' });
+
   const [page, setPage] = useState('home');
   const [cart, setCart] = useState(() => readSaved('localbrand-cart', []));
   const [wishlist, setWishlist] = useState(() => readSaved('localbrand-wishlist', []));
@@ -325,17 +329,27 @@ function App() {
   const [coupon, setCoupon] = useState('');
   const [couponApplied, setCouponApplied] = useState(false);
   const [notice, setNotice] = useState('');
-  const [adminSection, setAdminSection] = useState('Overview');
-  const [adminAuthenticated, setAdminAuthenticated] = useState(false);
-  const [accountSection, setAccountSection] = useState('Profile');
+
+  // Account & Auth States
+  const [authToken, setAuthToken] = useState(() => readSaved('localbrand-token', ''));
   const [signedInEmail, setSignedInEmail] = useState(() => readSaved('localbrand-session', ''));
+  const [accountSection, setAccountSection] = useState('Profile');
+  const [myOrders, setMyOrders] = useState([]);
   const [orderNumber, setOrderNumber] = useState('');
+  const [trackingResult, setTrackingResult] = useState(null);
   const [authMode, setAuthMode] = useState('Login');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Admin States
+  const [adminToken, setAdminToken] = useState(() => readSaved('localbrand-admin-token', ''));
+  const [adminSection, setAdminSection] = useState('Overview');
+  const [adminAuthenticated, setAdminAuthenticated] = useState(() => Boolean(readSaved('localbrand-admin-token', '')));
+  const [adminOverview, setAdminOverview] = useState(null);
+  const [adminProductModal, setAdminProductModal] = useState(false);
+
   // Cambodia Localization States
-  const [shippingCarrier, setShippingCarrier] = useState('VET'); // 'VET' (VET Express) or 'JND' (J&T Express)
-  const [paymentMethod, setPaymentMethod] = useState('KHQR'); // 'KHQR', 'ABA', 'ACLEDA', 'COD'
+  const [shippingCarrier, setShippingCarrier] = useState('VET');
+  const [paymentMethod, setPaymentMethod] = useState('KHQR');
   const [selectedProvince, setSelectedProvince] = useState(cambodiaProvinces[0]);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -343,8 +357,102 @@ function App() {
   const [customerAddress, setCustomerAddress] = useState('');
   const [customerNote, setCustomerNote] = useState('');
   const [lastOrder, setLastOrder] = useState(null);
+  const [submittingOrder, setSubmittingOrder] = useState(false);
 
   const t = translations[lang] || translations.km;
+
+  const refreshBackendData = useCallback(async () => {
+    try {
+      const [healthRes, prodRes] = await Promise.all([
+        api.health(),
+        api.getProducts(),
+      ]);
+      setBackendStatus({
+        checked: true,
+        online: true,
+        dbConnected: Boolean(healthRes?.dbConnected),
+        dbError: healthRes?.dbError || '',
+      });
+      if (Array.isArray(prodRes?.products) && prodRes.products.length > 0) {
+        setProducts(prodRes.products);
+      }
+    } catch {
+      setBackendStatus({
+        checked: true,
+        online: false,
+        dbConnected: false,
+        dbError: '',
+      });
+    }
+  }, []);
+
+  const refreshAdminOverview = useCallback(async (tokenOverride) => {
+    const activeToken = tokenOverride ?? adminToken;
+    if (!activeToken) return;
+    try {
+      const data = await api.getAdminOverview(activeToken);
+      setAdminOverview(data);
+    } catch (error) {
+      if (error.status === 401 || error.status === 403) {
+        setAdminToken('');
+        setAdminAuthenticated(false);
+        localStorage.removeItem('localbrand-admin-token');
+      }
+    }
+  }, [adminToken]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([api.health(), api.getProducts()])
+      .then(([healthRes, prodRes]) => {
+        if (!active) return;
+        setBackendStatus({
+          checked: true,
+          online: true,
+          dbConnected: Boolean(healthRes?.dbConnected),
+          dbError: healthRes?.dbError || '',
+        });
+        if (Array.isArray(prodRes?.products) && prodRes.products.length > 0) {
+          setProducts(prodRes.products);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setBackendStatus({
+          checked: true,
+          online: false,
+          dbConnected: false,
+          dbError: '',
+        });
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (authToken && backendStatus.online && backendStatus.dbConnected) {
+      api.getMyOrders(authToken)
+        .then((res) => setMyOrders(res.orders || []))
+        .catch(() => {});
+    }
+  }, [authToken, backendStatus.online, backendStatus.dbConnected]);
+
+  useEffect(() => {
+    let active = true;
+    if (page === 'admin' && adminAuthenticated && adminToken && backendStatus.online && backendStatus.dbConnected) {
+      api.getAdminOverview(adminToken)
+        .then((data) => {
+          if (active) setAdminOverview(data);
+        })
+        .catch((error) => {
+          if (active && (error.status === 401 || error.status === 403)) {
+            setAdminToken('');
+            setAdminAuthenticated(false);
+            localStorage.removeItem('localbrand-admin-token');
+          }
+        });
+    }
+    return () => { active = false; };
+  }, [page, adminAuthenticated, adminToken, backendStatus.online, backendStatus.dbConnected]);
 
   useEffect(() => {
     try {
@@ -367,7 +475,7 @@ function App() {
   useEffect(() => { localStorage.setItem('localbrand-wishlist', JSON.stringify(wishlist)); }, [wishlist]);
   useEffect(() => {
     if (!notice) return undefined;
-    const timer = window.setTimeout(() => setNotice(''), 2800);
+    const timer = window.setTimeout(() => setNotice(''), 3200);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
@@ -393,7 +501,7 @@ function App() {
     if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price);
     if (sort === 'newest') filtered.sort((a, b) => Number(b.tag === 'New') - Number(a.tag === 'New'));
     return filtered;
-  }, [category, search, sort]);
+  }, [products, category, search, sort]);
 
   const go = (nextPage) => {
     setPage(nextPage);
@@ -434,17 +542,13 @@ function App() {
     go('checkout');
   };
 
-  const placeOrder = (event) => {
+  const placeOrder = async (event) => {
     event.preventDefault();
-    if (!cart.length) return;
-    const prefix = shippingCarrier === 'VET' ? 'VET' : 'JT';
-    const newOrderNum = `${prefix}-KH${Math.floor(100000 + Math.random() * 900000)}`;
-    const orderData = {
-      orderNumber: newOrderNum,
-      items: [...cart],
-      total: grandTotal,
-      subtotal: subtotal - discount,
-      shippingFee,
+    if (!cart.length || submittingOrder) return;
+
+    const payload = {
+      items: cart.map((item) => ({ id: item.id, quantity: item.quantity })),
+      couponCode: couponApplied ? 'WELCOME10' : '',
       shippingCarrier,
       paymentMethod,
       customerName: customerName || (lang === 'km' ? 'អតិថិជន' : 'Customer'),
@@ -453,14 +557,64 @@ function App() {
       customerDistrict: customerDistrict || 'Khan/District',
       customerAddress: customerAddress || 'Address',
       customerNote,
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     };
-    setOrderNumber(newOrderNum);
-    setLastOrder(orderData);
-    setCart([]);
-    setCouponApplied(false);
-    setCoupon('');
-    go('confirmation');
+
+    setSubmittingOrder(true);
+    try {
+      if (backendStatus.online && backendStatus.dbConnected) {
+        const res = await api.createOrder(payload, authToken);
+        const savedOrder = res.order;
+        setOrderNumber(savedOrder.orderNumber);
+        setLastOrder(savedOrder);
+        setCart([]);
+        setCouponApplied(false);
+        setCoupon('');
+        refreshBackendData();
+        if (authToken) {
+          api.getMyOrders(authToken).then((r) => setMyOrders(r.orders || [])).catch(() => {});
+        }
+        go('confirmation');
+        return;
+      }
+      throw Object.assign(new Error('Offline fallback'), { isNetworkError: true });
+    } catch (error) {
+      if (!error.isNetworkError && error.status !== 503) {
+        setNotice(error.message);
+        return;
+      }
+      // Offline / Unconfigured DB graceful fallback
+      const prefix = shippingCarrier === 'VET' ? 'VET' : 'JT';
+      const newOrderNum = `${prefix}-KH${Math.floor(100000 + Math.random() * 900000)}`;
+      const fallbackOrder = {
+        orderNumber: newOrderNum,
+        items: [...cart],
+        total: grandTotal,
+        subtotal: subtotal - discount,
+        shippingFee,
+        shippingCarrier,
+        paymentMethod,
+        customerName: payload.customerName,
+        customerPhone: payload.customerPhone,
+        selectedProvince,
+        customerDistrict: payload.customerDistrict,
+        customerAddress: payload.customerAddress,
+        customerNote,
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      };
+      setOrderNumber(newOrderNum);
+      setLastOrder(fallbackOrder);
+      setCart([]);
+      setCouponApplied(false);
+      setCoupon('');
+      if (error.status === 503) {
+        setNotice(lang === 'km'
+          ? 'ការបញ្ជាទិញរក្សាទុកបណ្តោះអាសន្ន — សូមបញ្ចូល MongoDB password ក្នុង backend/.env'
+          : 'Order saved locally — configure MongoDB password in backend/.env to persist to Atlas');
+      }
+      go('confirmation');
+    } finally {
+      setSubmittingOrder(false);
+    }
   };
 
   const applyCoupon = (event) => {
@@ -479,20 +633,39 @@ function App() {
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email')).trim().toLowerCase();
     const password = String(form.get('password') || '');
+
     try {
       if (authMode === 'Forgot password') {
         setNotice(lang === 'km' ? 'ការប្តូរពាក្យសម្ងាត់ត្រូវបានរក្សាទុកជា demo។' : 'Password reset is a demo action.');
         return;
       }
-      const accounts = getAccounts();
-      if (!Array.isArray(accounts)) {
-        throw new Error('Saved account data is invalid.');
+
+      if (authMode === 'Register' && password !== form.get('confirmPassword')) {
+        setNotice(lang === 'km' ? 'ពាក្យសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ។' : 'Your passwords do not match.');
+        return;
       }
+
+      if (backendStatus.online && backendStatus.dbConnected) {
+        const res = authMode === 'Register'
+          ? await api.register({ email, password })
+          : await api.login({ email, password });
+
+        localStorage.setItem('localbrand-token', JSON.stringify(res.token));
+        localStorage.setItem('localbrand-session', JSON.stringify(res.user.email));
+        setAuthToken(res.token);
+        setSignedInEmail(res.user.email);
+        setAccountSection('Profile');
+        setNotice(authMode === 'Register'
+          ? (lang === 'km' ? 'បង្កើតគណនីក្នុង MongoDB បានជោគជ័យ!' : 'Account created in MongoDB!')
+          : (lang === 'km' ? 'ចូលប្រើប្រាស់បានជោគជ័យ' : 'Signed in successfully'));
+        go('account');
+        return;
+      }
+
+      // Fallback local browser demo auth if backend or DB not connected yet
+      const accounts = getAccounts();
+      if (!Array.isArray(accounts)) throw new Error('Saved account data is invalid.');
       if (authMode === 'Register') {
-        if (password !== form.get('confirmPassword')) {
-          setNotice(lang === 'km' ? 'ពាក្យសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ។' : 'Your passwords do not match.');
-          return;
-        }
         if (accounts.some((account) => account.email === email)) {
           setNotice(lang === 'km' ? 'អ៊ីមែលនេះមានគណនីរួចហើយ។' : 'An account with this email already exists.');
           return;
@@ -524,15 +697,147 @@ function App() {
       setNotice(lang === 'km' ? 'ចូលប្រើប្រាស់បានជោគជ័យ' : 'You are now signed in');
       go('account');
     } catch (error) {
-      console.error('Account authentication failed.', error);
       setNotice(error instanceof Error ? error.message : 'Error processing authentication.');
+    }
+  };
+
+  const handleAdminLogin = async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') || '').trim();
+    const password = String(form.get('password') || '');
+
+    try {
+      if (backendStatus.online) {
+        const res = await api.adminLogin({ email, password });
+        localStorage.setItem('localbrand-admin-token', JSON.stringify(res.token));
+        setAdminToken(res.token);
+        setAdminAuthenticated(true);
+        if (backendStatus.dbConnected) {
+          await refreshAdminOverview(res.token);
+        }
+        setNotice(lang === 'km' ? 'ចូលប្រព័ន្ធគ្រប់គ្រងជោគជ័យ' : 'Signed in to Studio Admin');
+        go('admin');
+        return;
+      }
+      setAdminAuthenticated(true);
+      go('admin');
+    } catch (error) {
+      if (error.isNetworkError && error.status === 0) {
+        setAdminAuthenticated(true);
+        go('admin');
+        return;
+      }
+      setNotice(error.message || 'Invalid admin credentials');
+    }
+  };
+
+  const handleOrderTrack = async (event) => {
+    event.preventDefault();
+    const cleaned = orderNumber.replace(/^#/, '').trim();
+    if (!cleaned) {
+      setNotice(lang === 'km' ? 'សូមបញ្ចូលលេខកូដកុម្ម៉ង់' : 'Please enter an order number.');
+      return;
+    }
+
+    if (backendStatus.online && backendStatus.dbConnected) {
+      try {
+        const res = await api.trackOrder(cleaned);
+        setTrackingResult(res.tracking);
+        setNotice(lang === 'km' ? `រកឃើញការកុម្ម៉ង់ #${res.tracking.orderNumber}` : `Found order #${res.tracking.orderNumber}`);
+        return;
+      } catch (error) {
+        setTrackingResult(null);
+        setNotice(error.message);
+        return;
+      }
+    }
+
+    if (lastOrder && lastOrder.orderNumber.toUpperCase() === cleaned.toUpperCase()) {
+      setTrackingResult({
+        orderNumber: lastOrder.orderNumber,
+        status: 'Processing',
+        paymentMethod: lastOrder.paymentMethod,
+        paymentStatus: 'Pending',
+        shippingCarrier: lastOrder.shippingCarrier,
+        selectedProvince: lastOrder.selectedProvince,
+        customerDistrict: lastOrder.customerDistrict,
+        total: lastOrder.total,
+        totalKhr: Math.round(lastOrder.total * 4100),
+      });
+    } else {
+      setTrackingResult(null);
+      setNotice(lang === 'km' ? `ទំនិញ #${cleaned} កំពុងដំណើរការដឹកជញ្ជូន!` : `Order #${cleaned} status checked.`);
+    }
+  };
+
+  const handleNewsletterSubscribe = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const input = form.querySelector('input');
+    const contact = input?.value?.trim() || '';
+    if (!contact) return;
+    try {
+      await api.subscribeNewsletter({ contact, lang });
+    } catch {
+      // Fallback handled seamlessly
+    }
+    form.reset();
+    setNotice(lang === 'km' ? 'អ្នកបានចុះឈ្មោះជោគជ័យ។ អរគុណ!' : 'Subscribed successfully. Thank you!');
+  };
+
+  const handleCreateProduct = async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const payload = {
+      name: String(form.get('name') || ''),
+      nameKm: String(form.get('nameKm') || ''),
+      category: String(form.get('category') || 'Bags'),
+      price: Number(form.get('price') || 0),
+      stock: Number(form.get('stock') || 10),
+      color: String(form.get('color') || 'Classic'),
+      tag: String(form.get('tag') || 'New'),
+      image: String(form.get('image') || ''),
+      description: String(form.get('description') || ''),
+    };
+
+    try {
+      await api.createAdminProduct(payload, adminToken);
+      setAdminProductModal(false);
+      await Promise.all([refreshBackendData(), refreshAdminOverview()]);
+      setNotice(lang === 'km' ? 'បានបន្ថែមទំនិញថ្មីទៅក្នុង MongoDB!' : 'New product saved to MongoDB!');
+    } catch (error) {
+      setNotice(error.message);
+    }
+  };
+
+  const handleUpdateOrderStatus = async (orderCode, patch) => {
+    try {
+      await api.updateOrderStatus(orderCode, patch, adminToken);
+      await refreshAdminOverview();
+      setNotice(lang === 'km' ? `បានកែប្រែស្ថានភាព #${orderCode}` : `Updated order #${orderCode}`);
+    } catch (error) {
+      setNotice(error.message);
+    }
+  };
+
+  const handleDeleteProduct = async (productId) => {
+    try {
+      await api.deleteAdminProduct(productId, adminToken);
+      await Promise.all([refreshBackendData(), refreshAdminOverview()]);
+      setNotice(lang === 'km' ? 'បានលុបទំនិញពី MongoDB' : 'Product removed from MongoDB');
+    } catch (error) {
+      setNotice(error.message);
     }
   };
 
   const logout = () => {
     try {
       localStorage.removeItem('localbrand-session');
+      localStorage.removeItem('localbrand-token');
+      setAuthToken('');
       setSignedInEmail('');
+      setMyOrders([]);
       setAccountSection('Profile');
       setNotice(lang === 'km' ? 'បានចាកចេញពីគណនី' : 'Signed out');
       go('home');
@@ -748,51 +1053,63 @@ function App() {
       </div>
     );
 
-  const Footer = () => (
-    <footer className="site-footer">
-      <div className="footer-top">
-        <div className="footer-brand">
-          <button className="wordmark footer-wordmark" onClick={() => go('home')}>
-            localbrand<span>.</span>
-          </button>
-          <p>{t.about || 'Thoughtfully made essentials for everyday living in Cambodia.'}</p>
-          <span className="footer-social">Telegram: @localbrand_kh · Facebook</span>
+  const Footer = () => {
+    const statusText = backendStatus.online
+      ? (backendStatus.dbConnected ? 'Node.js + MongoDB Atlas' : 'Node.js API (DB Setup)')
+      : 'Static Preview Mode';
+    const dotClass = backendStatus.online
+      ? (backendStatus.dbConnected ? 'is-connected' : 'is-warning')
+      : '';
+
+    return (
+      <footer className="site-footer">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <button className="wordmark footer-wordmark" onClick={() => go('home')}>
+              localbrand<span>.</span>
+            </button>
+            <p>{lang === 'km' ? 'ផលិតផលប្រណីតសម្រាប់ជីវិតប្រចាំថ្ងៃនៅកម្ពុជា។' : 'Thoughtfully made essentials for everyday living in Cambodia.'}</p>
+            <span className="footer-social">Telegram: @localbrand_kh · Facebook</span>
+          </div>
+          <div className="footer-column">
+            <h4>{lang === 'km' ? 'ទំនិញទាំងអស់' : 'All Collections'}</h4>
+            <button onClick={() => openShop()}>{t.all}</button>
+            <button onClick={() => openShop('Bags')}>{t.bags}</button>
+            <button onClick={() => openShop('Clothing')}>{t.clothing}</button>
+            <button onClick={() => openShop('Accessories')}>{t.accessories}</button>
+          </div>
+          <div className="footer-column">
+            <h4>{lang === 'km' ? 'សេវាកម្ម និងជំនួយ' : 'Help & Support'}</h4>
+            <button onClick={() => go('account')}>{t.myAccount}</button>
+            <button onClick={() => { setAccountSection('Order tracking'); go('account'); }}>{lang === 'km' ? 'តាមដានការដឹកជញ្ជូន' : 'Track Order'}</button>
+            <button onClick={() => setNotice('Telegram: @localbrand_kh · Phone: 012 345 678')}>{lang === 'km' ? 'ទំនាក់ទំនង' : 'Contact Us'}</button>
+            <button onClick={() => setNotice('KHQR, ABA, ACLEDA, COD')}>{lang === 'km' ? 'វិធីសាស្ត្រទូទាត់' : 'Payment Methods'}</button>
+          </div>
+          <div className="footer-newsletter">
+            <h4>{lang === 'km' ? 'ទទួលដំណឹងថ្មីៗ' : 'Stay Connected'}</h4>
+            <p>{lang === 'km' ? 'ចុះឈ្មោះដើម្បីទទួលការបញ្ចុះតម្លៃពិសេស WELCOME10។' : 'Get updates on latest collections and exclusive offers.'}</p>
+            <form onSubmit={handleNewsletterSubscribe}>
+              <input aria-label="Email for newsletter" type="text" required placeholder={lang === 'km' ? 'អ៊ីមែល ឬលេខទូរស័ព្ទ' : 'Email or phone'} />
+              <button aria-label="Subscribe"><Icon name="arrow" /></button>
+            </form>
+            <small>{lang === 'km' ? 'យើងខ្ញុំគោរពសិទ្ធិឯកជនភាព និងសុវត្ថិភាពទិន្នន័យរបស់អ្នក។' : 'We respect your privacy and never spam.'}</small>
+          </div>
         </div>
-        <div className="footer-column">
-          <h4>{t.allProducts || 'All Collections'}</h4>
-          <button onClick={() => openShop()}>{t.all}</button>
-          <button onClick={() => openShop('Bags')}>{t.bags}</button>
-          <button onClick={() => openShop('Clothing')}>{t.clothing}</button>
-          <button onClick={() => openShop('Accessories')}>{t.accessories}</button>
+        <div className="footer-bottom">
+          <span>© 2026 Localbrand Cambodia. All rights reserved.</span>
+          <span className="backend-pill" title={backendStatus.dbError || statusText}>
+            <span className={`backend-dot ${dotClass}`} />
+            {statusText}
+          </span>
+          <div>
+            <button onClick={() => setNotice('VET Express & J&T Express: 1-2 ថ្ងៃ')}>{lang === 'km' ? 'ការដឹកជញ្ជូន' : 'Shipping'}</button>
+            <button onClick={() => setNotice('KHQR, ABA, ACLEDA, COD')}>{lang === 'km' ? 'ការទូទាត់' : 'Payment'}</button>
+            <button onClick={() => setNotice('7-day return policy')}>{lang === 'km' ? 'គោលការណ៍ប្តូរ' : 'Returns'}</button>
+          </div>
         </div>
-        <div className="footer-column">
-          <h4>{t.customerService || 'Help & Support'}</h4>
-          <button onClick={() => go('account')}>{t.myAccount}</button>
-          <button onClick={() => { setAccountSection('Order tracking'); go('account'); }}>{lang === 'km' ? 'តាមដានការដឹកជញ្ជូន' : 'Track Order'}</button>
-          <button onClick={() => setNotice('Telegram: @localbrand_kh · Phone: 012 345 678')}>{lang === 'km' ? 'ទំនាក់ទំនង' : 'Contact Us'}</button>
-          <button onClick={() => setNotice('KHQR, ABA, ACLEDA, COD')}>{lang === 'km' ? 'វិធីសាស្ត្រទូទាត់' : 'Payment Methods'}</button>
-        </div>
-        <div className="footer-newsletter">
-          <h4>{t.newsletter || 'Stay Connected'}</h4>
-          <p>{t.newsletterDesc || 'Get updates on latest collections and exclusive offers.'}</p>
-          <form onSubmit={(event) => { event.preventDefault(); setNotice(lang === 'km' ? 'អ្នកបានចុះឈ្មោះជោគជ័យ។ អរគុណ!' : 'Subscribed successfully. Thank you!'); }}>
-            <input aria-label="Email for newsletter" type="email" required placeholder={t.newsletterInput || 'Email or phone'} />
-            <button aria-label="Subscribe"><Icon name="arrow" /></button>
-          </form>
-          <small>{lang === 'km' ? 'យើងខ្ញុំគោរពសិទ្ធិឯកជនភាព និងសុវត្ថិភាពទិន្នន័យរបស់អ្នក។' : 'We respect your privacy and never spam.'}</small>
-        </div>
-      </div>
-      <div className="footer-bottom">
-        <span>{t.rights || '© 2026 Localbrand Cambodia. All rights reserved.'}</span>
-        <div>
-          <button onClick={() => setNotice('VET Express & J&T Express: 1-2 ថ្ងៃ')}>{lang === 'km' ? 'ការដឹកជញ្ជូន' : 'Shipping'}</button>
-          <button onClick={() => setNotice('KHQR, ABA, ACLEDA, COD')}>{lang === 'km' ? 'ការទូទាត់' : 'Payment'}</button>
-          <button onClick={() => setNotice('7-day return policy')}>{lang === 'km' ? 'គោលការណ៍ប្តូរ' : 'Returns'}</button>
-        </div>
-        <span>USD & KHR (៛)&nbsp; · &nbsp;Cambodia 🇰🇭</span>
-      </div>
-    </footer>
-  );
+      </footer>
+    );
+  };
 
   const SectionHeading = ({ eyebrow, title, text, action, onAction }) => (
     <div className="section-heading">
@@ -980,7 +1297,7 @@ function App() {
           <h3>{t.cartEmpty}</h3>
           <p>{t.cartEmptyDesc}</p>
           <button className="button button-dark" onClick={() => openShop()}>
-            {t.emptyProductsDesc ? t.viewAll : 'Start shopping'} <Icon name="arrow" size={16} />
+            {t.viewAll} <Icon name="arrow" size={16} />
           </button>
         </div>
       ) : (
@@ -1058,7 +1375,6 @@ function App() {
       <h1>{t.checkout}<span>.</span></h1>
       <div className="checkout-layout">
         <form className="checkout-form" onSubmit={placeOrder}>
-          {/* SECTION 01: Shipping Address */}
           <div className="checkout-form-section">
             <p className="eyebrow">{t.shippingDetails}</p>
             <h2>{t.recipientAddress}</h2>
@@ -1094,7 +1410,6 @@ function App() {
             </div>
           </div>
 
-          {/* SECTION 02: Delivery Partner */}
           <div className="checkout-form-section">
             <p className="eyebrow">{t.carrierSection}</p>
             <h2>{t.carrierTitle}</h2>
@@ -1122,7 +1437,6 @@ function App() {
             </label>
           </div>
 
-          {/* SECTION 03: Payment Method */}
           <div className="checkout-form-section">
             <p className="eyebrow">{t.paymentSection}</p>
             <h2>{t.paymentTitle}</h2>
@@ -1177,8 +1491,9 @@ function App() {
             )}
           </div>
 
-          <button className="button button-dark full-button" type="submit">
-            {t.confirmOrder} · {money(grandTotal)} <Icon name="arrow" size={16} />
+          <button className="button button-dark full-button" type="submit" disabled={submittingOrder}>
+            {submittingOrder ? (lang === 'km' ? 'កំពុងបញ្ជូន...' : 'Processing...') : `${t.confirmOrder} · ${money(grandTotal)}`}
+            <Icon name="arrow" size={16} />
           </button>
         </form>
 
@@ -1253,6 +1568,8 @@ function App() {
       ['Wishlist', lang === 'km' ? 'បញ្ជីចង់បាន' : 'Wishlist'],
     ];
 
+    const displayedOrders = myOrders.length ? myOrders : (lastOrder ? [lastOrder] : []);
+
     return (
       <main className="page-container account-page">
         <p className="eyebrow">{t.myAccount}</p>
@@ -1298,11 +1615,29 @@ function App() {
               <>
                 <p className="eyebrow">{t.myOrders}</p>
                 <h2>{t.myOrders}</h2>
-                <div className="account-empty">
-                  <span>✳</span>
-                  <p>{lastOrder ? `${lang === 'km' ? 'ការកុម្ម៉ង់ចុងក្រោយ៖' : 'Latest order:'} #${lastOrder.orderNumber} (${lastOrder.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'})` : (lang === 'km' ? 'ប្រវត្តិនៃការកុម្ម៉ង់ទំនិញនឹងបង្ហាញនៅទីនេះ។' : 'No previous orders found.')}</p>
-                  <button className="text-link" onClick={() => go('cart')}>{t.bag} <Icon name="arrow" size={16} /></button>
-                </div>
+                {displayedOrders.length ? (
+                  <div className="my-orders-list">
+                    {displayedOrders.map((ord) => (
+                      <div className="my-order-item" key={ord.orderNumber}>
+                        <div>
+                          <strong>#{ord.orderNumber}</strong>
+                          <small>
+                            {ord.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'} · {ord.paymentMethod} · {money(ord.total)}
+                          </small>
+                        </div>
+                        <span className={`status-pill ${(ord.status || 'processing').toLowerCase()}`}>
+                          {ord.status || 'Processing'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="account-empty">
+                    <span>✳</span>
+                    <p>{lang === 'km' ? 'ប្រវត្តិនៃការកុម្ម៉ង់ទំនិញនឹងបង្ហាញនៅទីនេះ។' : 'No previous orders found.'}</p>
+                    <button className="text-link" onClick={() => go('cart')}>{t.bag} <Icon name="arrow" size={16} /></button>
+                  </div>
+                )}
               </>
             )}
 
@@ -1310,13 +1645,42 @@ function App() {
               <>
                 <p className="eyebrow">VET Express & J&T Express</p>
                 <h2>{lang === 'km' ? 'តាមដានការដឹកជញ្ជូន' : 'Track Order'}</h2>
-                <form onSubmit={(event) => { event.preventDefault(); setNotice(orderNumber ? (lang === 'km' ? `ទំនិញ #${orderNumber} កំពុងដំណើរការដឹកជញ្ជូន!` : `Order #${orderNumber} is in transit!`) : 'Please enter an order number.'); }} className="tracking-form">
+                <form onSubmit={handleOrderTrack} className="tracking-form">
                   <label>
                     {t.orderNumberLabel}
                     <input required placeholder="e.g. VET-KH123456 / JT-KH123456" value={orderNumber} onChange={(event) => setOrderNumber(event.target.value)} />
                   </label>
                   <button className="button button-dark">{lang === 'km' ? 'ស្វែងរក' : 'Track'} <Icon name="arrow" size={16} /></button>
                 </form>
+
+                {trackingResult && (
+                  <div className="tracking-result-card">
+                    <div className="tracking-result-head">
+                      <strong>#{trackingResult.orderNumber}</strong>
+                      <span className={`status-pill ${String(trackingResult.status || 'Processing').toLowerCase()}`}>
+                        {trackingResult.status}
+                      </span>
+                    </div>
+                    <div className="tracking-result-grid">
+                      <div>
+                        <small>{t.carrierLabel}</small>
+                        <span>{trackingResult.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'}</span>
+                      </div>
+                      <div>
+                        <small>{t.paymentLabel}</small>
+                        <span>{trackingResult.paymentMethod} ({trackingResult.paymentStatus})</span>
+                      </div>
+                      <div>
+                        <small>{t.destinationLabel}</small>
+                        <span>{trackingResult.customerDistrict}, {trackingResult.selectedProvince?.split(' ')[0]}</span>
+                      </div>
+                      <div>
+                        <small>{t.total}</small>
+                        <span>{money(trackingResult.total)} (៛{Number(trackingResult.totalKhr || 0).toLocaleString()})</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </>
             )}
 
@@ -1438,20 +1802,20 @@ function App() {
           localbrand<span>.</span>
         </button>
         <div className="admin-login-badge">
-          <span>🔐</span> STUDIO ADMIN · CAMBODIA
+          <span>🔐</span> STUDIO ADMIN · NODE.JS + MONGODB
         </div>
         <h1>Welcome back<span>.</span></h1>
         <p className="admin-login-copy">
           {lang === 'km' ? 'ចូលគ្រប់គ្រងហាង ទំនិញ និងការដឹកជញ្ជូន។' : 'Sign in to manage products, orders & payments.'}
         </p>
-        <form onSubmit={(event) => { event.preventDefault(); setAdminAuthenticated(true); go('admin'); }}>
+        <form onSubmit={handleAdminLogin}>
           <label>
             {lang === 'km' ? 'អ៊ីមែល (Email address)' : 'Email address'}
-            <input required type="email" defaultValue="admin@localbrand.com.kh" placeholder="admin@localbrand.com.kh" />
+            <input name="email" required type="email" defaultValue="admin@localbrand.com.kh" placeholder="admin@localbrand.com.kh" />
           </label>
           <label>
             {lang === 'km' ? 'ពាក្យសម្ងាត់ (Password)' : 'Password'}
-            <input required type="password" minLength="6" defaultValue="admin123" placeholder="Your password" />
+            <input name="password" required type="password" minLength="6" defaultValue="admin123" placeholder="Your password" />
           </label>
           <button className="button button-dark full-button" type="submit">
             {lang === 'km' ? 'ចូលប្រព័ន្ធគ្រប់គ្រង' : 'Sign in to your store'} <Icon name="arrow" size={16} />
@@ -1465,19 +1829,88 @@ function App() {
   );
 
   const AdminPage = () => {
+    const liveOrders = adminOverview?.orders || [];
+    const liveProducts = adminOverview?.products || products;
+    const liveCustomers = adminOverview?.customers || [];
+    const liveSubscribers = adminOverview?.subscribers || [];
+    const metrics = adminOverview?.metrics;
+
+    const orderRows = liveOrders.length
+      ? liveOrders.map((o) => [
+        `#${o.orderNumber}`,
+        `${o.customerName} (${o.selectedProvince?.split(' ')[0] || 'KH'})`,
+        o.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express',
+        `${o.paymentMethod} (${o.paymentStatus})`,
+        money(o.total),
+        o.status,
+      ])
+      : [['#VET-KH10481', 'ចាន់ សុខា (Phnom Penh)', 'VET Express', 'ABA KHQR', '$273.00', 'Processing']];
+
     const data = {
-      Products: { description: 'A thoughtful edit, from our studio to the world.', columns: ['Product', 'Category', 'Price', 'Stock', 'Status'], rows: products.map((p) => [p.name, p.category, money(p.price), p.stock, p.tag]) },
-      Categories: { description: 'The collections that make up our world.', columns: ['Category', 'Products', 'Visibility'], rows: [['Bags', 3, 'Published'], ['Clothing', 1, 'Published'], ['Shoes', 2, 'Published'], ['Accessories', 2, 'Published'], ['Travel', 1, 'Published']] },
-      Orders: { description: 'Orders in transit via VET Express & J&T Express across Cambodia.', columns: ['Order', 'Customer', 'Carrier', 'Payment', 'Total', 'Status'], rows: [['#VET-KH10481', 'ចាន់ សុខា (Phnom Penh)', 'VET Express', 'ABA KHQR', '$273.00', 'Processing'], ['#JT-KH10480', 'រិន សុភា (Siem Reap)', 'J&T Express', 'ACLEDA', '$145.00', 'Confirmed'], ['#VET-KH10479', 'កែវ វឌ្ឍនៈ (Battambang)', 'VET Express', 'KHQR', '$98.00', 'Shipped'], ['#JT-KH10478', 'ជា បុប្ផា (Kampot)', 'J&T Express', 'COD', '$326.00', 'Delivered']] },
-      Customers: { description: 'Customer records across 25 provinces.', columns: ['Customer', 'Phone/Telegram', 'Location', 'Spent'], rows: [['ចាន់ សុខា', '012 888 999', 'Phnom Penh', '$482.00'], ['រិន សុភា', '098 777 666', 'Siem Reap', '$145.00'], ['កែវ វឌ្ឍនៈ', '088 555 444', 'Battambang', '$226.00'], ['ជា បុប្ផា', '070 333 222', 'Kampot', '$814.00']] },
-      Payments: { description: 'KHQR, ABA, ACLEDA, and COD gateway reconciliation.', columns: ['Payment Ref', 'Method', 'Date', 'Amount', 'Status'], rows: [['PAY-KH2091', 'ABA KHQR', 'Today', '$273.00', 'Paid'], ['PAY-KH2090', 'ACLEDA Mobile', 'Today', '$145.00', 'Paid'], ['PAY-KH2089', 'Bakong KHQR', 'Yesterday', '$98.00', 'Paid'], ['PAY-KH2088', 'Cash on Delivery', 'Oct 01', '$326.00', 'Paid']] },
-      Reviews: { description: 'Customer reviews & feedback.', columns: ['Customer', 'Product', 'Rating', 'Date', 'Status'], rows: [['សុខា ភ្នំពេញ', 'The Everyday Tote', '★★★★★', 'Today', 'Published'], ['វិសាល សៀមរាប', 'Everyday Mini Crossbody', '★★★★☆', 'Yesterday', 'Pending'], ['វណ្ណដា បាត់ដំបង', 'Classic Court Sneaker', '★★★★★', 'Sep 29', 'Published']] },
-      Promotions: { description: 'Promotions and special codes.', columns: ['Code', 'Offer', 'Usage', 'Expires', 'Status'], rows: [['WELCOME10', '10% off first order', '126 uses', 'No expiry', 'Active'], ['AUTUMN15', '15% off selected pieces', '48 uses', 'Oct 31, 2026', 'Active']] },
-      CMS: { description: 'Content management across pages.', columns: ['Page', 'Last updated', 'Visibility'], rows: [['Home banner', 'Today', 'Published'], ['About us', 'Sep 28, 2026', 'Published'], ['Terms & conditions', 'Sep 14, 2026', 'Published']] },
-      Reports: { description: 'Performance analytics.', columns: ['Report', 'Period', 'Result', 'Change'], rows: [['Sales report', 'Last 30 days', '$24,580.00 (៛100,778,000)', '+12.8%'], ['Order report', 'Last 30 days', '186 orders', '+8.2%'], ['VET vs J&T', 'Delivery split', '62% VET · 38% J&T', 'Balanced'], ['Payment ratio', 'KHQR vs COD', '74% KHQR/ABA · 26% COD', '+6.2%']] },
-      Settings: { description: 'Store configuration for Cambodia.', columns: ['Setting', 'Current value', 'Status'], rows: [['Store settings', 'Localbrand Cambodia (USD & KHR)', 'Configured'], ['Admin profile', 'hello@localbrand.com.kh', 'Active'], ['Payment methods', 'KHQR (Bakong) · ABA · ACLEDA · COD', 'Configured'], ['Delivery partners', 'VET Express & J&T Express (25 Provinces)', 'Configured'], ['Free shipping', 'Free over $50 (25 Provinces)', 'Configured']] },
+      Products: {
+        description: 'Manage your live MongoDB store catalog.',
+        columns: ['Product', 'Category', 'Price', 'Stock', 'Status', ...(backendStatus.dbConnected ? ['Action'] : [])],
+        rows: liveProducts.map((p) => [
+          p.name,
+          p.category,
+          money(p.price),
+          p.stock,
+          p.tag,
+          ...(backendStatus.dbConnected ? [`__DELETE__${p.id}`] : []),
+        ]),
+      },
+      Categories: { description: 'Collections across Localbrand Cambodia.', columns: ['Category', 'Products', 'Visibility'], rows: [['Bags', liveProducts.filter((p) => p.category === 'Bags').length, 'Published'], ['Clothing', liveProducts.filter((p) => p.category === 'Clothing').length, 'Published'], ['Shoes', liveProducts.filter((p) => p.category === 'Shoes').length, 'Published'], ['Accessories', liveProducts.filter((p) => p.category === 'Accessories').length, 'Published'], ['Travel', liveProducts.filter((p) => p.category === 'Travel').length, 'Published']] },
+      Orders: {
+        description: 'Live orders from MongoDB via VET Express & J&T Express.',
+        columns: ['Order', 'Customer', 'Carrier', 'Payment', 'Total', 'Status'],
+        rows: orderRows,
+      },
+      Customers: {
+        description: 'Customer records from checkout & registrations.',
+        columns: ['Customer', 'Phone/Telegram', 'Province', 'Spent'],
+        rows: liveCustomers.length
+          ? liveCustomers.map((c) => [c.name, c.phone, c.province, money(c.spent)])
+          : [['ចាន់ សុខា', '012 888 999', 'Phnom Penh', '$482.00']],
+      },
+      Payments: {
+        description: 'KHQR, ABA, ACLEDA, and COD order payments.',
+        columns: ['Order Ref', 'Method', 'Amount', 'Payment Status'],
+        rows: liveOrders.length
+          ? liveOrders.map((o) => [`#${o.orderNumber}`, o.paymentMethod, money(o.total), o.paymentStatus])
+          : [['#VET-KH10481', 'KHQR', '$273.00', 'Paid']],
+      },
+      Reviews: { description: 'Customer reviews & feedback.', columns: ['Customer', 'Product', 'Rating', 'Date', 'Status'], rows: [['សុខា ភ្នំពេញ', 'The Everyday Tote', '★★★★★', 'Today', 'Published'], ['វិសាល សៀមរាប', 'Everyday Mini Crossbody', '★★★★☆', 'Yesterday', 'Pending']] },
+      Promotions: {
+        description: `Discount codes & ${liveSubscribers.length} newsletter subscribers.`,
+        columns: ['Code / Subscriber', 'Offer / Contact', 'Usage', 'Status'],
+        rows: [
+          ['WELCOME10', '10% off first order', 'Active campaign', 'Active'],
+          ...liveSubscribers.slice(0, 5).map((s) => ['Subscriber', s.contact, s.lang?.toUpperCase() || 'KM', 'Active']),
+        ],
+      },
+      CMS: { description: 'Content management across pages.', columns: ['Page', 'Last updated', 'Visibility'], rows: [['Home banner', 'Today', 'Published'], ['About us', 'Sep 28, 2026', 'Published']] },
+      Reports: {
+        description: 'Live MongoDB sales & logistics analytics.',
+        columns: ['Report', 'Metric', 'Result', 'Breakdown'],
+        rows: [
+          ['Total Revenue', 'MongoDB Orders', money(metrics?.totalSales ?? 0), toRiel(metrics?.totalSales ?? 0)],
+          ['VET vs J&T', 'Courier Split', `${metrics?.vetCount ?? 0} VET · ${metrics?.jntCount ?? 0} J&T`, 'Cambodia'],
+          ['Payment Ratio', 'Prepaid vs COD', `${metrics?.prepaidCount ?? 0} KHQR/Bank · ${metrics?.codCount ?? 0} COD`, 'Verified'],
+        ],
+      },
+      Settings: {
+        description: 'Node.js + MongoDB Atlas Configuration.',
+        columns: ['Setting', 'Current value', 'Status'],
+        rows: [
+          ['Node.js Backend API', backendStatus.online ? 'Connected (Port 5000 / API)' : 'Not Running', backendStatus.online ? 'Active' : 'Pending'],
+          ['MongoDB Atlas', backendStatus.dbConnected ? 'local.yyvs10a.mongodb.net' : 'Needs <db_password> in backend/.env', backendStatus.dbConnected ? 'Published' : 'Pending'],
+          ['Payment Gateways', 'KHQR (Bakong) · ABA · ACLEDA · COD', 'Configured'],
+          ['Delivery Partners', 'VET Express & J&T Express (25 Provinces)', 'Configured'],
+        ],
+      },
     };
     const sectionData = data[adminSection];
+
     return (
       <div className="admin-layout">
         <aside className="admin-sidebar">
@@ -1490,14 +1923,14 @@ function App() {
               <button key={label} className={adminSection === label ? 'admin-link-active' : ''} onClick={() => setAdminSection(label)}>
                 <span className="admin-link-icon">{icon === 'Overview' ? '◫' : icon === 'Products' ? '◇' : icon === 'Categories' ? '▦' : icon === 'Orders' ? '▤' : icon === 'Customers' ? '♙' : icon === 'Payments' ? '＄' : icon === 'Reviews' ? '☆' : icon === 'Promotions' ? '%' : icon === 'CMS' ? '▧' : icon === 'Reports' ? '▥' : '⚙'}</span>
                 {label}
-                {label === 'Orders' && <span className="admin-nav-count">4</span>}
+                {label === 'Orders' && <span className="admin-nav-count">{liveOrders.length || 0}</span>}
               </button>
             ))}
           </nav>
           <div className="admin-sidebar-bottom">
             <div className="admin-profile">
               <span className="admin-avatar">A</span>
-              <span><strong>Alex Morgan</strong><small>Store Administrator</small></span>
+              <span><strong>Admin Studio</strong><small>Node.js + MongoDB</small></span>
             </div>
             <button className="back-to-store" onClick={() => go('home')}>←&nbsp; Back to store</button>
           </div>
@@ -1506,42 +1939,60 @@ function App() {
           <header className="admin-topbar">
             <div className="admin-breadcrumb">Studio <span>/</span> {adminSection}</div>
             <div className="admin-top-actions">
-              <span className="admin-store-status"><i /> Store is live</span>
+              <span className="admin-store-status"><i /> {backendStatus.dbConnected ? 'MongoDB Atlas Live' : 'Demo Preview'}</span>
               <button onClick={() => go('home')}>View store ↗</button>
               <span className="admin-top-avatar">A</span>
             </div>
           </header>
           <div className="admin-content">
+            <div className={`admin-db-banner ${backendStatus.dbConnected ? 'is-ok' : ''}`}>
+              <span>
+                {backendStatus.dbConnected
+                  ? '✅ Connected to MongoDB Atlas (local.yyvs10a.mongodb.net) via Node.js Express API.'
+                  : backendStatus.online
+                    ? `⚠️ Node.js API is running, but MongoDB Atlas needs your password: ${backendStatus.dbError || 'Update <db_password> in backend/.env and restart server.'}`
+                    : 'ℹ️ Running in offline frontend mode. Start Node.js server (`npm run dev:all`) to connect MongoDB.'}
+              </span>
+              {backendStatus.dbConnected && (
+                <button className="admin-add-btn" onClick={() => setAdminProductModal(true)}>
+                  + Add Product
+                </button>
+              )}
+            </div>
+
             <div className="admin-page-title">
               <div>
                 <p className="eyebrow">STUDIO OVERVIEW</p>
-                <h1>{adminSection === 'Overview' ? 'Welcome, Alex' : adminSection}<span>.</span></h1>
-                <p>{adminSection === 'Overview' ? 'Here is the summary of activity in your store.' : sectionData?.description}</p>
+                <h1>{adminSection === 'Overview' ? 'Store Dashboard' : adminSection}<span>.</span></h1>
+                <p>{adminSection === 'Overview' ? 'Real-time store metrics & orders synced with MongoDB.' : sectionData?.description}</p>
               </div>
-              <button className="admin-date-button">↗&nbsp; Last 30 days&nbsp;⌄</button>
+              {adminSection === 'Products' && backendStatus.dbConnected && (
+                <button className="admin-add-btn" onClick={() => setAdminProductModal(true)}>+ Add Product</button>
+              )}
             </div>
+
             {adminSection === 'Overview' ? (
               <>
                 <div className="admin-metrics">
                   {[
-                    ['Total sales', '$24,580', '+12.8%', '01'],
-                    ['Orders', '186', '+8.2%', '02'],
-                    ['Products', '42', '4 low in stock', '03'],
-                    ['Customers', '1,284', '+18.4%', '04'],
+                    ['Total sales', money(metrics?.totalSales ?? 0), `${metrics?.prepaidCount ?? 0} KHQR/Bank`, '01'],
+                    ['Orders', String(metrics?.ordersCount ?? 0), `${metrics?.vetCount ?? 0} VET · ${metrics?.jntCount ?? 0} J&T`, '02'],
+                    ['Products', String(metrics?.productsCount ?? liveProducts.length), `${metrics?.lowStockCount ?? 0} low stock`, '03'],
+                    ['Customers', String(metrics?.customersCount ?? 0), `${metrics?.subscribersCount ?? 0} subscribers`, '04'],
                   ].map(([label, number, change, index]) => (
                     <article className="admin-metric" key={label}>
                       <span>{label}<small>{index}</small></span>
                       <strong>{number}</strong>
-                      <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>↗ {change} vs last month</p>
+                      <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>↗ {change}</p>
                     </article>
                   ))}
                 </div>
                 <section className="admin-panel" style={{ marginTop: '24px' }}>
                   <div className="admin-panel-heading">
-                    <div><h2>Recent orders</h2><p>Latest orders via VET & J&T Express.</p></div>
+                    <div><h2>Recent orders</h2><p>Live orders via VET & J&T Express.</p></div>
                     <button onClick={() => setAdminSection('Orders')}>All orders →</button>
                   </div>
-                  {AdminTable({ data: data.Orders })}
+                  {AdminTable({ data: data.Orders, interactiveOrders: backendStatus.dbConnected && liveOrders.length > 0 })}
                 </section>
               </>
             ) : (
@@ -1549,7 +2000,10 @@ function App() {
                 <div className="admin-panel-heading">
                   <div><h2>{adminSection}</h2><p>{sectionData?.description}</p></div>
                 </div>
-                {sectionData && AdminTable({ data: sectionData })}
+                {sectionData && AdminTable({
+                  data: sectionData,
+                  interactiveOrders: adminSection === 'Orders' && backendStatus.dbConnected && liveOrders.length > 0,
+                })}
               </section>
             )}
           </div>
@@ -1558,7 +2012,7 @@ function App() {
     );
   };
 
-  const AdminTable = ({ data }) => (
+  const AdminTable = ({ data, interactiveOrders = false }) => (
     <div className="admin-table-scroll">
       <table className="admin-table">
         <thead>
@@ -1569,8 +2023,22 @@ function App() {
             <tr key={`${row[0]}-${index}`}>
               {row.map((cell, cellIndex) => (
                 <td key={`${cell}-${cellIndex}`}>
-                  {cellIndex === row.length - 1 && ['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Paid', 'Pending', 'Active', 'Published'].includes(cell) ? (
-                    <span className={`status-pill ${cell.toLowerCase()}`}>{cell}</span>
+                  {typeof cell === 'string' && cell.startsWith('__DELETE__') ? (
+                    <button className="admin-delete-btn" onClick={() => handleDeleteProduct(Number(cell.replace('__DELETE__', '')))}>
+                      Delete
+                    </button>
+                  ) : cellIndex === row.length - 1 && interactiveOrders && data.columns[cellIndex] === 'Status' ? (
+                    <select
+                      className="admin-select-inline"
+                      value={cell}
+                      onChange={(e) => handleUpdateOrderStatus(String(row[0]).replace('#', ''), { status: e.target.value })}
+                    >
+                      {['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'].map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  ) : cellIndex === row.length - 1 && ['Processing', 'Confirmed', 'Shipped', 'Delivered', 'Paid', 'Pending', 'Active', 'Published'].includes(cell) ? (
+                    <span className={`status-pill ${String(cell).toLowerCase()}`}>{cell}</span>
                   ) : cellIndex === 0 && data.columns.includes('Product') ? (
                     <span className="table-product-name">{cell}</span>
                   ) : cell}
@@ -1603,7 +2071,80 @@ function App() {
         </div>
       )}
       {page === 'admin' && (
-        <button className="admin-logout" onClick={() => { setAdminAuthenticated(false); go('home'); }}>Log out&nbsp; ↗</button>
+        <button
+          className="admin-logout"
+          onClick={() => {
+            setAdminAuthenticated(false);
+            setAdminToken('');
+            localStorage.removeItem('localbrand-admin-token');
+            go('home');
+          }}
+        >
+          Log out&nbsp; ↗
+        </button>
+      )}
+
+      {adminProductModal && (
+        <div className="modal-backdrop" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setAdminProductModal(false); }}>
+          <section className="admin-modal-card" role="dialog" aria-modal="true" aria-label="Add product">
+            <button className="modal-close icon-button" onClick={() => setAdminProductModal(false)}>
+              <Icon name="close" />
+            </button>
+            <h2>Add Product to MongoDB</h2>
+            <form onSubmit={handleCreateProduct} className="form-grid">
+              <label>
+                Product Name (EN) *
+                <input name="name" required placeholder="Silk Crossbody Bag" />
+              </label>
+              <label>
+                Product Name (KM)
+                <input name="nameKm" placeholder="កាបូបស្ពាយ..." />
+              </label>
+              <label>
+                Category *
+                <select name="category" defaultValue="Bags">
+                  <option value="Bags">Bags</option>
+                  <option value="Clothing">Clothing</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="Travel">Travel</option>
+                </select>
+              </label>
+              <label>
+                Tag
+                <select name="tag" defaultValue="New">
+                  <option value="New">New</option>
+                  <option value="Bestseller">Bestseller</option>
+                  <option value="Sale">Sale</option>
+                  <option value="Limited">Limited</option>
+                </select>
+              </label>
+              <label>
+                Price (USD) *
+                <input name="price" required type="number" step="0.01" min="1" placeholder="85" />
+              </label>
+              <label>
+                Stock *
+                <input name="stock" required type="number" min="0" defaultValue="15" />
+              </label>
+              <label>
+                Color
+                <input name="color" placeholder="Midnight Blue" />
+              </label>
+              <label className="form-span">
+                Image URL *
+                <input name="image" required placeholder="https://images.unsplash.com/..." defaultValue="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85" />
+              </label>
+              <label className="form-span">
+                Description
+                <input name="description" placeholder="Thoughtfully made everyday piece." />
+              </label>
+              <div className="form-span">
+                <button className="button button-dark full-button" type="submit">Save to MongoDB Atlas <Icon name="arrow" size={16} /></button>
+              </div>
+            </form>
+          </section>
+        </div>
       )}
 
       {selectedProduct && (

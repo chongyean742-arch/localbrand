@@ -1,0 +1,85 @@
+const rawBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
+export const API_BASE = rawBase;
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, isNetworkError = false } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+async function request(path, { method = 'GET', body, token, timeoutMs = 6000 } = {}) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  const headers = { Accept: 'application/json' };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      throw new ApiError('Backend API returned non-JSON response', {
+        status: response.status,
+        isNetworkError: true,
+      });
+    }
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new ApiError(data?.error || `Request failed (${response.status})`, {
+        status: response.status,
+        isNetworkError: response.status >= 502,
+      });
+    }
+
+    return data;
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(error?.message || 'Unable to reach Node.js backend', {
+      status: 0,
+      isNetworkError: true,
+    });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+export const api = {
+  health: () => request('/health', { timeoutMs: 3500 }),
+  getProducts: (params = {}) => {
+    const qs = new URLSearchParams();
+    if (params.category && params.category !== 'All') qs.set('category', params.category);
+    if (params.search) qs.set('search', params.search);
+    if (params.sort) qs.set('sort', params.sort);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    return request(`/products${suffix}`);
+  },
+  register: (payload) => request('/auth/register', { method: 'POST', body: payload }),
+  login: (payload) => request('/auth/login', { method: 'POST', body: payload }),
+  adminLogin: (payload) => request('/auth/admin-login', { method: 'POST', body: payload }),
+  getMe: (token) => request('/auth/me', { token }),
+  createOrder: (payload, token) => request('/orders', { method: 'POST', body: payload, token }),
+  getMyOrders: (token) => request('/orders/mine', { token }),
+  trackOrder: (orderNumber) => request(`/orders/track/${encodeURIComponent(orderNumber)}`),
+  subscribeNewsletter: (payload) => request('/subscribers', { method: 'POST', body: payload }),
+  getAdminOverview: (token) => request('/admin/overview', { token }),
+  createAdminProduct: (payload, token) => request('/products', { method: 'POST', body: payload, token }),
+  deleteAdminProduct: (id, token) => request(`/products/${id}`, { method: 'DELETE', token }),
+  updateOrderStatus: (orderNumber, payload, token) =>
+    request(`/admin/orders/${encodeURIComponent(orderNumber)}/status`, {
+      method: 'PATCH',
+      body: payload,
+      token,
+    }),
+};

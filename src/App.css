@@ -3426,3 +3426,204 @@ button { cursor: pointer; }
   transform: skewX(-25deg);
   animation: btnWave 3.8s infinite ease-in-out;
 }
+
+/* ==========================================================================
+   BACKEND STATUS, TRACKING CARD & ADMIN CRUD STYLES
+   ========================================================================== */
+
+.backend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--footer-text);
+}
+
+.backend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.backend-dot.is-connected {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.backend-dot.is-warning {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+}
+
+.tracking-result-card {
+  margin-top: 24px;
+  padding: 20px 22px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--blue-border);
+  border-radius: 10px;
+  animation: fadeInUp 0.4s ease both;
+}
+
+.tracking-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.tracking-result-head strong {
+  font-size: 17px;
+  color: var(--blue-primary);
+}
+
+.tracking-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  font-size: 13.5px;
+}
+
+.tracking-result-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tracking-result-grid small {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tracking-result-grid span {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.admin-db-banner {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  border: 1px solid #fcd34d;
+  background: rgba(254, 243, 199, 0.75);
+  color: #92400e;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+[data-theme="dark"] .admin-db-banner {
+  background: rgba(180, 83, 9, 0.25);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+}
+
+.admin-db-banner.is-ok {
+  border-color: #86efac;
+  background: rgba(220, 252, 231, 0.75);
+  color: #166534;
+}
+
+[data-theme="dark"] .admin-db-banner.is-ok {
+  background: rgba(21, 128, 61, 0.22);
+  border-color: rgba(34, 197, 94, 0.4);
+  color: #bbf7d0;
+}
+
+.admin-add-btn {
+  padding: 9px 16px;
+  border-radius: 6px;
+  border: 0;
+  background: var(--blue-primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.admin-add-btn:hover {
+  background: var(--blue-hover);
+}
+
+.admin-select-inline {
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.admin-delete-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-delete-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.admin-modal-card {
+  width: min(100%, 540px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--modal-bg);
+  border-radius: 14px;
+  padding: 32px;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+  position: relative;
+  animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.admin-modal-card h2 {
+  margin: 0 0 18px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.my-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.my-order-item {
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-order-item strong {
+  color: var(--blue-primary);
+  font-size: 15px;
+}
+
+.my-order-item small {
+  color: var(--text-muted);
+  display: block;
+  margin-top: 3px;
+}
