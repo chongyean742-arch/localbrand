@@ -1,19 +1,34 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
-const isWin = process.platform === 'win32';
-const npmCmd = isWin ? 'npm.cmd' : 'npm';
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(scriptDir, '..');
+const backendEntry = path.join(rootDir, 'backend', 'server.js');
+const viteBin = path.join(rootDir, 'node_modules', 'vite', 'bin', 'vite.js');
 
 const children = [
-  spawn(npmCmd, ['--prefix', 'backend', 'run', 'dev'], { stdio: 'inherit' }),
-  spawn(npmCmd, ['run', 'dev'], { stdio: 'inherit' }),
+  spawn(process.execPath, ['--watch', backendEntry], { cwd: rootDir, stdio: 'inherit' }),
+  spawn(process.execPath, [viteBin], { cwd: rootDir, stdio: 'inherit' }),
 ];
 
-const shutdown = () => {
+let closing = false;
+const shutdown = (exitCode = 0) => {
+  if (closing) return;
+  closing = true;
   for (const child of children) {
     if (!child.killed) child.kill('SIGTERM');
   }
-  process.exit(0);
+  process.exit(exitCode);
 };
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+for (const child of children) {
+  child.on('exit', (code) => {
+    if (!closing && code && code !== 0) {
+      shutdown(code);
+    }
+  });
+}
+
+process.on('SIGINT', () => shutdown(0));
+process.on('SIGTERM', () => shutdown(0));
