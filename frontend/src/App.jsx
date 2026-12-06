@@ -766,19 +766,16 @@ function App() {
     const password = String(form.get('password') || '');
 
     try {
-      if (backendStatus.online) {
-        const res = await api.adminLogin({ email, password });
-        localStorage.setItem('localbrand-admin-token', JSON.stringify(res.token));
-        setAdminToken(res.token);
-        setAdminAuthenticated(true);
-        if (backendStatus.dbConnected) {
-          await refreshAdminOverview(res.token);
-        }
-        setNotice(lang === 'km' ? 'ចូលប្រព័ន្ធគ្រប់គ្រងជោគជ័យ' : 'Signed in to Studio Admin');
-        go('admin');
-        return;
-      }
+      const res = await api.adminLogin({ email, password });
+      localStorage.setItem('localbrand-admin-token', JSON.stringify(res.token));
+      setAdminToken(res.token);
       setAdminAuthenticated(true);
+      setBackendStatus((prev) => ({ ...prev, online: true }));
+      await Promise.all([
+        refreshBackendData(),
+        refreshAdminOverview(res.token),
+      ]);
+      setNotice(lang === 'km' ? 'ចូលប្រព័ន្ធគ្រប់គ្រងជោគជ័យ' : 'Signed in to Studio Admin');
       go('admin');
     } catch (error) {
       if (error.isNetworkError && error.status === 0) {
@@ -846,6 +843,19 @@ function App() {
     setNotice(lang === 'km' ? 'អ្នកបានចុះឈ្មោះជោគជ័យ។ អរគុណ!' : 'Subscribed successfully. Thank you!');
   };
 
+  const handleAdminAuthError = (error) => {
+    if (error.status === 401 || error.status === 403) {
+      localStorage.removeItem('localbrand-admin-token');
+      setAdminToken('');
+      setAdminAuthenticated(false);
+      setAdminLoginError(lang === 'km' ? 'សូមចូល Admin ម្តងទៀត ដើម្បីប្រើប្រាស់មុខងារនេះ។' : 'Please sign in as Admin to continue.');
+      setNotice(lang === 'km' ? 'សូមចូល Admin ម្តងទៀត!' : 'Please sign in as Admin again.');
+      go('admin-login');
+      return true;
+    }
+    return false;
+  };
+
   const handleCreateProduct = async (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -867,7 +877,9 @@ function App() {
       await Promise.all([refreshBackendData(), refreshAdminOverview()]);
       setNotice(lang === 'km' ? 'បានបន្ថែមទំនិញថ្មីទៅក្នុង MongoDB!' : 'New product saved to MongoDB!');
     } catch (error) {
-      setNotice(error.message);
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
     }
   };
 
@@ -877,17 +889,26 @@ function App() {
       await refreshAdminOverview();
       setNotice(lang === 'km' ? `បានកែប្រែស្ថានភាព #${orderCode}` : `Updated order #${orderCode}`);
     } catch (error) {
-      setNotice(error.message);
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
     }
   };
 
   const handleDeleteProduct = async (productId) => {
     try {
       await api.deleteAdminProduct(productId, adminToken);
+      setProducts((current) => current.filter((p) => p.id !== productId));
+      setAdminOverview((current) => (current ? {
+        ...current,
+        products: (current.products || []).filter((p) => p.id !== productId),
+      } : current));
       await Promise.all([refreshBackendData(), refreshAdminOverview()]);
-      setNotice(lang === 'km' ? 'បានលុបទំនិញពី MongoDB' : 'Product removed from MongoDB');
+      setNotice(lang === 'km' ? 'បានលុបទំនិញពី MongoDB ជោគជ័យ!' : 'Product deleted from MongoDB!');
     } catch (error) {
-      setNotice(error.message);
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
     }
   };
 
@@ -1938,6 +1959,10 @@ function App() {
   );
 
   const AdminPage = () => {
+    if (backendStatus.online && !adminToken) {
+      return AdminLoginPage();
+    }
+
     const liveOrders = adminOverview?.orders || [];
     const liveProducts = adminOverview?.products || products;
     const liveCustomers = adminOverview?.customers || [];
@@ -1990,12 +2015,12 @@ function App() {
         description: lang === 'km' ? 'គ្រប់គ្រងបញ្ជីទំនិញ និងស្តុកក្នុង MongoDB Atlas។' : 'Manage your live MongoDB store catalog & inventory.',
         columns: ['Product', 'Category', 'Price', 'Stock', 'Status', ...(backendStatus.dbConnected ? ['Action'] : [])],
         rows: liveProducts.map((p) => [
-          `__PROD__${p.id}__${p.name}`,
+          { type: 'product', id: p.id, name: p.name, nameKm: p.nameKm, image: p.image, text: `${p.name} ${p.nameKm || ''}` },
           p.category,
           `${money(p.price)} (${toRiel(p.price)})`,
-          `__STOCK__${p.stock}`,
+          { type: 'stock', count: p.stock, text: String(p.stock) },
           p.tag,
-          ...(backendStatus.dbConnected ? [`__DELETE__${p.id}`] : []),
+          ...(backendStatus.dbConnected ? [{ type: 'deleteProduct', id: p.id, name: p.name, text: 'Delete' }] : []),
         ]),
       },
       Categories: {
@@ -2073,7 +2098,7 @@ function App() {
       ? {
         ...rawSectionData,
         rows: query
-          ? rawSectionData.rows.filter((r) => r.some((cell) => String(cell).toLowerCase().includes(query)))
+          ? rawSectionData.rows.filter((r) => r.some((cell) => String(cell?.text ?? cell).toLowerCase().includes(query)))
           : rawSectionData.rows,
       }
       : null;
@@ -2305,7 +2330,6 @@ function App() {
                   {AdminTable({
                     data: data.Orders,
                     interactiveOrders: backendStatus.dbConnected && liveOrders.length > 0,
-                    productsList: liveProducts,
                   })}
                 </section>
               </>
@@ -2317,7 +2341,6 @@ function App() {
                 {sectionData && AdminTable({
                   data: sectionData,
                   interactiveOrders: (adminSection === 'Orders' || adminSection === 'Payments') && backendStatus.dbConnected && liveOrders.length > 0,
-                  productsList: liveProducts,
                 })}
               </section>
             )}
@@ -2327,7 +2350,7 @@ function App() {
     );
   };
 
-  const AdminTable = ({ data, interactiveOrders = false, productsList = [] }) => (
+  const AdminTable = ({ data, interactiveOrders = false }) => (
     <div className="admin-table-scroll">
       <table className="admin-table">
         <thead>
@@ -2341,40 +2364,40 @@ function App() {
               </td>
             </tr>
           ) : data.rows.map((row, index) => (
-            <tr key={`${row[0]}-${index}`}>
+            <tr key={`${row[0]?.id ?? row[0]}-${index}`}>
               {row.map((cell, cellIndex) => {
                 const colName = data.columns[cellIndex];
-                if (typeof cell === 'string' && cell.startsWith('__DELETE__')) {
+                if (cell && typeof cell === 'object' && cell.type === 'deleteProduct') {
                   return (
-                    <td key={`${cell}-${cellIndex}`}>
-                      <button className="admin-delete-btn" onClick={() => handleDeleteProduct(Number(cell.replace('__DELETE__', '')))}>
+                    <td key={`del-${cell.id}-${cellIndex}`}>
+                      <button
+                        type="button"
+                        className="admin-delete-btn"
+                        onClick={() => handleDeleteProduct(cell.id)}
+                      >
                         Delete
                       </button>
                     </td>
                   );
                 }
-                if (typeof cell === 'string' && cell.startsWith('__PROD__')) {
-                  const [, pid, ...rest] = cell.split('__');
-                  const prodName = rest.join('__');
-                  const prod = productsList.find((item) => item.id === Number(pid));
+                if (cell && typeof cell === 'object' && cell.type === 'product') {
                   return (
-                    <td key={`${cell}-${cellIndex}`}>
+                    <td key={`prod-${cell.id}-${cellIndex}`}>
                       <div className="admin-prod-cell">
-                        {prod?.image && <img src={prod.image} alt="" />}
+                        {cell.image && <img src={cell.image} alt={cell.name} />}
                         <div>
-                          <strong>{prodName}</strong>
-                          {prod?.nameKm && <small>{prod.nameKm}</small>}
+                          <strong>{cell.name}</strong>
+                          {cell.nameKm && <small>{cell.nameKm}</small>}
                         </div>
                       </div>
                     </td>
                   );
                 }
-                if (typeof cell === 'string' && cell.startsWith('__STOCK__')) {
-                  const count = Number(cell.replace('__STOCK__', ''));
+                if (cell && typeof cell === 'object' && cell.type === 'stock') {
                   return (
-                    <td key={`${cell}-${cellIndex}`}>
-                      <span className={`status-pill ${count <= 10 ? 'pending' : 'paid'}`}>
-                        {count} left
+                    <td key={`stock-${cellIndex}`}>
+                      <span className={`status-pill ${cell.count <= 10 ? 'pending' : 'paid'}`}>
+                        {cell.count} left
                       </span>
                     </td>
                   );
