@@ -1245,24 +1245,52 @@ function App() {
             action: t.viewAll,
             onAction: () => openShop(),
           })}
-          <div className="category-grid">
-            {[
-              ['Bags', lang === 'km' ? 'កាតាប & កាបូប' : 'The right bag changes everything.', 'photo-1584917865442-de89df76afd3'],
-              ['Clothing', lang === 'km' ? 'សម្លៀកបំពាក់' : 'Your new off-duty favourites.', 'photo-1576566588028-4147f3842f27'],
-              ['Shoes', lang === 'km' ? 'ស្បែកជើង' : 'A good day starts from the ground up.', 'photo-1542291026-7eec264c27ff'],
-              ['Accessories', lang === 'km' ? 'គ្រឿងតុបតែង' : 'It’s the little things.', 'photo-1535632066927-ab7c9ab60908'],
-            ].map(([catKey, subtitle, image], index) => (
-              <button key={catKey} className={`category-card category-card-${index + 1}`} onClick={() => openShop(catKey)}>
-                <img src={`https://images.unsplash.com/${image}?auto=format&fit=crop&w=900&q=85`} alt="" />
-                <span className="category-overlay">
-                  <span className="category-kicker">EXPLORE</span>
-                  <strong>{lang === 'km' ? (catKey === 'Bags' ? 'កាតាប & កាបូប' : catKey === 'Clothing' ? 'សម្លៀកបំពាក់' : catKey === 'Shoes' ? 'ស្បែកជើង' : 'គ្រឿងតុបតែង') : catKey}</strong>
-                  <span className="category-subtitle">{subtitle}</span>
-                </span>
-                <span className="category-arrow"><Icon name="arrow" /></span>
-              </button>
-            ))}
-          </div>
+          {(() => {
+            const categoryMeta = [
+              ['Bags', lang === 'km' ? 'កាតាប & កាបូប' : 'Bags', 'photo-1584917865442-de89df76afd3'],
+              ['Clothing', lang === 'km' ? 'សម្លៀកបំពាក់' : 'Clothing', 'photo-1576566588028-4147f3842f27'],
+              ['Shoes', lang === 'km' ? 'ស្បែកជើង' : 'Shoes', 'photo-1542291026-7eec264c27ff'],
+              ['Accessories', lang === 'km' ? 'គ្រឿងតុបតែង' : 'Accessories', 'photo-1535632066927-ab7c9ab60908'],
+              ['Travel', lang === 'km' ? 'ធ្វើដំណើរ' : 'Travel', 'photo-1553062407-98eeb64c6a62'],
+            ];
+            const activeCategories = categoryMeta
+              .map(([catKey, title, defaultImg]) => {
+                const matched = products.filter((p) => p.category === catKey);
+                return {
+                  catKey,
+                  title,
+                  count: matched.length,
+                  image: matched[0]?.image || `https://images.unsplash.com/${defaultImg}?auto=format&fit=crop&w=900&q=85`,
+                };
+              })
+              .filter((c) => c.count > 0);
+
+            if (!activeCategories.length) {
+              return (
+                <div className="empty-state">
+                  <span className="empty-icon">⌕</span>
+                  <h3>{t.emptyProducts}</h3>
+                  <p>{lang === 'km' ? 'មិនទាន់មានប្រភេទទំនិញទេ។ សូមបន្ថែមទំនិញក្នុង Admin។' : 'No active product categories yet.'}</p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="category-grid">
+                {activeCategories.map((cat, index) => (
+                  <button key={cat.catKey} className={`category-card category-card-${index + 1}`} onClick={() => openShop(cat.catKey)}>
+                    <img src={cat.image} alt={cat.title} />
+                    <span className="category-overlay">
+                      <span className="category-kicker">{cat.count} {lang === 'km' ? 'មុខទំនិញ' : 'ITEMS'}</span>
+                      <strong>{cat.title}</strong>
+                      <span className="category-subtitle">{cat.catKey}</span>
+                    </span>
+                    <span className="category-arrow"><Icon name="arrow" /></span>
+                  </button>
+                ))}
+              </div>
+            );
+          })()}
         </section>
 
         <section className="home-section bestsellers-section">
