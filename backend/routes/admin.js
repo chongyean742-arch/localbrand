@@ -107,4 +107,18 @@ router.patch('/orders/:orderNumber/status', async (req, res) => {
   }
 });
 
+router.delete('/orders/:orderNumber', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const code = decodeURIComponent(req.params.orderNumber).replace(/^#/, '').trim().toUpperCase();
+    const deleted = await Order.findOneAndDelete({ orderNumber: code }).lean();
+    if (!deleted) return res.status(404).json({ error: 'Order not found' });
+    return res.json({ deleted: true, orderNumber: code });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 export default router;

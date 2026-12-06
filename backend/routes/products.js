@@ -67,6 +67,21 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+const categoryMapKm = {
+  Bags: 'កាតាប & កាបូប',
+  Clothing: 'សម្លៀកបំពាក់',
+  Shoes: 'ស្បែកជើង',
+  Accessories: 'គ្រឿងតុបតែង',
+  Travel: 'ធ្វើដំណើរ',
+};
+
+const tagMapKm = {
+  New: 'ថ្មី',
+  Bestseller: 'លក់ដាច់បំផុត',
+  Sale: 'បញ្ចុះតម្លៃ',
+  Limited: 'ចំនួនកំណត់',
+};
+
 router.post('/', requireAdmin, async (req, res) => {
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected. Configure MONGODB_URI password in backend/.env first.' });
@@ -83,21 +98,6 @@ router.post('/', requireAdmin, async (req, res) => {
 
     const highest = await Product.findOne().sort({ id: -1 }).select('id').lean();
     const nextId = (highest?.id || 0) + 1;
-
-    const categoryMapKm = {
-      Bags: 'កាតាប & កាបូប',
-      Clothing: 'សម្លៀកបំពាក់',
-      Shoes: 'ស្បែកជើង',
-      Accessories: 'គ្រឿងតុបតែង',
-      Travel: 'ធ្វើដំណើរ',
-    };
-
-    const tagMapKm = {
-      New: 'ថ្មី',
-      Bestseller: 'លក់ដាច់បំផុត',
-      Sale: 'បញ្ចុះតម្លៃ',
-      Limited: 'ចំនួនកំណត់',
-    };
 
     const product = await Product.create({
       id: nextId,
@@ -129,9 +129,53 @@ router.put('/:id', requireAdmin, async (req, res) => {
   }
   try {
     const numId = Number(req.params.id);
+    const {
+      name, nameKm, category, categoryKm, price, oldPrice,
+      image, tag, tagKm, color, colorKm, stock, description, descriptionKm,
+    } = req.body;
+
+    const $set = {};
+    const $unset = {};
+
+    if (name !== undefined) $set.name = String(name).trim();
+    if (nameKm !== undefined) $set.nameKm = String(nameKm).trim();
+    if (category !== undefined) {
+      $set.category = category;
+      $set.categoryKm = categoryKm || categoryMapKm[category] || category;
+    } else if (categoryKm !== undefined) {
+      $set.categoryKm = String(categoryKm).trim();
+    }
+    if (price !== undefined) $set.price = Number(price);
+    if (oldPrice !== undefined) {
+      if (oldPrice === '' || oldPrice === null || Number(oldPrice) <= 0) {
+        $unset.oldPrice = 1;
+      } else {
+        $set.oldPrice = Number(oldPrice);
+      }
+    }
+    if (image !== undefined) $set.image = String(image).trim();
+    if (tag !== undefined) {
+      $set.tag = tag;
+      $set.tagKm = tagKm || tagMapKm[tag] || tag;
+    } else if (tagKm !== undefined) {
+      $set.tagKm = String(tagKm).trim();
+    }
+    if (color !== undefined) {
+      $set.color = String(color).trim();
+      if (colorKm === undefined) $set.colorKm = String(color).trim();
+    }
+    if (colorKm !== undefined) $set.colorKm = String(colorKm).trim();
+    if (stock !== undefined) $set.stock = Math.max(0, Math.floor(Number(stock)));
+    if (description !== undefined) $set.description = String(description);
+    if (descriptionKm !== undefined) $set.descriptionKm = String(descriptionKm);
+
+    const updateDoc = {};
+    if (Object.keys($set).length) updateDoc.$set = $set;
+    if (Object.keys($unset).length) updateDoc.$unset = $unset;
+
     const updated = await Product.findOneAndUpdate(
       { id: numId },
-      { $set: req.body },
+      updateDoc,
       { new: true, runValidators: true },
     ).lean();
 

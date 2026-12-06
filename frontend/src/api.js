@@ -75,11 +75,17 @@ export const api = {
   subscribeNewsletter: (payload) => request('/subscribers', { method: 'POST', body: payload }),
   getAdminOverview: (token) => request('/admin/overview', { token }),
   createAdminProduct: (payload, token) => request('/products', { method: 'POST', body: payload, token }),
+  updateAdminProduct: (id, payload, token) => request(`/products/${id}`, { method: 'PUT', body: payload, token }),
   deleteAdminProduct: (id, token) => request(`/products/${id}`, { method: 'DELETE', token }),
   updateOrderStatus: (orderNumber, payload, token) =>
     request(`/admin/orders/${encodeURIComponent(orderNumber)}/status`, {
       method: 'PATCH',
       body: payload,
+      token,
+    }),
+  deleteAdminOrder: (orderNumber, token) =>
+    request(`/admin/orders/${encodeURIComponent(orderNumber)}`, {
+      method: 'DELETE',
       token,
     }),
 };
