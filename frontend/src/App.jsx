@@ -346,6 +346,7 @@ function App() {
   const [wishlist, setWishlist] = useState(() => readSaved('localbrand-wishlist', []));
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [detailQuantity, setDetailQuantity] = useState(1);
+  const [detailSize, setDetailSize] = useState('M');
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('featured');
@@ -523,6 +524,15 @@ function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  useEffect(() => {
+    if (!selectedProduct) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSelectedProduct(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedProduct]);
+
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
   const validWishlistCount = products.filter((p) => wishlist.includes(p.id)).length;
   const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -568,12 +578,12 @@ function App() {
     }
   };
 
-  const addToCart = (product, quantity = 1) => {
+  const addToCart = (product, quantity = 1, size = '') => {
     setCart((current) => {
       const found = current.find((item) => item.id === product.id);
       return found
-        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item)
-        : [...current, { ...product, quantity }];
+        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + quantity, selectedSize: size || item.selectedSize } : item)
+        : [...current, { ...product, quantity, ...(size ? { selectedSize: size } : {}) }];
     });
     setNotice(lang === 'km' ? `${product.nameKm || product.name} បានបញ្ចូលទៅកន្ត្រក` : `${product.name} added to your bag`);
   };
@@ -590,8 +600,17 @@ function App() {
       : (lang === 'km' ? 'បានរក្សាទុកក្នុងបញ្ជីចង់បាន' : 'Added to wishlist'));
   };
 
+  const getProductSizes = (prod) => {
+    if (!prod) return ['Standard'];
+    if (prod.category === 'Clothing') return ['XS', 'S', 'M', 'L', 'XL'];
+    if (prod.category === 'Shoes') return ['38', '39', '40', '41', '42'];
+    return ['Standard'];
+  };
+
   const showProduct = (product) => {
     setDetailQuantity(1);
+    const sizes = getProductSizes(product);
+    setDetailSize(sizes.includes('M') ? 'M' : sizes[0]);
     setSelectedProduct(product);
   };
 
@@ -1415,7 +1434,7 @@ function App() {
                 </button>
                 <div className="cart-item-copy">
                   <p className="product-category">
-                    {lang === 'km' ? (item.categoryKm || item.category) : item.category} · {lang === 'km' ? (item.colorKm || item.color) : item.color}
+                    {lang === 'km' ? (item.categoryKm || item.category) : item.category} · {lang === 'km' ? (item.colorKm || item.color) : item.color}{item.selectedSize ? ` · Size ${item.selectedSize}` : ''}
                   </p>
                   <h3>{lang === 'km' ? (item.nameKm || item.name) : item.name}</h3>
                   <p>{money(item.price)} <small className="riel-sub">({toRiel(item.price)})</small></p>
@@ -2555,56 +2574,125 @@ function App() {
         </div>
       )}
 
-      {selectedProduct && (
-        <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}>
-          <section className="product-modal" role="dialog" aria-modal="true" aria-label={selectedProduct.name}>
-            <button className="modal-close icon-button" aria-label="Close product details" onClick={() => setSelectedProduct(null)}>
-              <Icon name="close" />
-            </button>
-            <div className="modal-image">
-              <img src={selectedProduct.image} alt={selectedProduct.name} />
-            </div>
-            <div className="modal-details">
-              <p className="eyebrow">
-                {lang === 'km' ? (selectedProduct.categoryKm || selectedProduct.category) : selectedProduct.category} · {lang === 'km' ? (selectedProduct.colorKm || selectedProduct.color) : selectedProduct.color}
-              </p>
-              <h2>{lang === 'km' ? (selectedProduct.nameKm || selectedProduct.name) : selectedProduct.name}</h2>
-              <p className="modal-price">
-                {money(selectedProduct.price)} <small className="riel-sub">({toRiel(selectedProduct.price)})</small>
-                {selectedProduct.oldPrice && <del>{money(selectedProduct.oldPrice)}</del>}
-              </p>
-              <p className="review-summary">
-                <span>★★★★★</span> 4.9 <button>{lang === 'km' ? '26 ការវាយតម្លៃ' : '26 reviews'}</button>
-              </p>
-              <p className="modal-description">
-                {lang === 'km' ? (selectedProduct.descriptionKm || selectedProduct.description) : selectedProduct.description}
-              </p>
-              <p className="stock-note">
-                <span /> {selectedProduct.stock} {t.inStock}
-              </p>
-              <div className="detail-quantity">
-                <span>{t.quantity}</span>
-                <div className="quantity-control">
-                  <button aria-label="Decrease quantity" onClick={() => setDetailQuantity((quantity) => Math.max(1, quantity - 1))}><Icon name="minus" size={14} /></button>
-                  <span>{detailQuantity}</span>
-                  <button aria-label="Increase quantity" onClick={() => setDetailQuantity((quantity) => Math.min(selectedProduct.stock, quantity + 1))}><Icon name="plus" size={14} /></button>
+      {selectedProduct && (() => {
+        const rawDesc = (lang === 'km' ? (selectedProduct.descriptionKm || selectedProduct.description) : selectedProduct.description) || '';
+        const skuMatch = rawDesc.match(/^Code\.\s*([A-Za-z0-9-]+)\s*(.*)$/i);
+        const skuCode = skuMatch?.[1] || `LB-${String(selectedProduct.id).padStart(4, '0')}`;
+        const cleanDesc = skuMatch ? skuMatch[2] : rawDesc;
+        const sizeOptions = getProductSizes(selectedProduct);
+        const discountPct = selectedProduct.oldPrice && selectedProduct.oldPrice > selectedProduct.price
+          ? Math.round(((selectedProduct.oldPrice - selectedProduct.price) / selectedProduct.oldPrice) * 100)
+          : 0;
+
+        return (
+          <div className="modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}>
+            <section className="product-modal product-modal-v2" role="dialog" aria-modal="true" aria-label={selectedProduct.name}>
+              <button className="modal-close icon-button" aria-label="Close product details" onClick={() => setSelectedProduct(null)}>
+                <Icon name="close" />
+              </button>
+
+              <div className="modal-image modal-image-v2">
+                <img src={selectedProduct.image} alt={selectedProduct.name} />
+                <span className={`modal-image-tag ${selectedProduct.tag === 'Sale' ? 'is-sale' : ''}`}>
+                  {lang === 'km' ? (selectedProduct.tagKm || selectedProduct.tag) : selectedProduct.tag}
+                </span>
+                <span className="modal-image-badge">
+                  ✓ {lang === 'km' ? 'ផលិតផលសុទ្ធ 100% · Localbrand' : '100% Authentic · Cambodia'}
+                </span>
+              </div>
+
+              <div className="modal-details modal-details-v2">
+                <div className="modal-top-meta">
+                  <span className="modal-cat-pill">
+                    {lang === 'km' ? (selectedProduct.categoryKm || selectedProduct.category) : selectedProduct.category} · {lang === 'km' ? (selectedProduct.colorKm || selectedProduct.color) : selectedProduct.color}
+                  </span>
+                  <span className="modal-sku-pill">CODE {skuCode}</span>
+                </div>
+
+                <h2>{lang === 'km' ? (selectedProduct.nameKm || selectedProduct.name) : selectedProduct.name}</h2>
+
+                <div className="modal-price-row">
+                  <div className="modal-price-values">
+                    <strong>{money(selectedProduct.price)}</strong>
+                    <span className="modal-riel-pill">{toRiel(selectedProduct.price)}</span>
+                    {selectedProduct.oldPrice && <del>{money(selectedProduct.oldPrice)}</del>}
+                    {discountPct > 0 && <span className="modal-discount-badge">-{discountPct}%</span>}
+                  </div>
+                  <span className={`modal-stock-pill ${selectedProduct.stock <= 10 ? 'is-low' : ''}`}>
+                    <i /> {selectedProduct.stock > 0 ? `${selectedProduct.stock} ${lang === 'km' ? 'ក្នុងស្តុក' : 'in stock'}` : (lang === 'km' ? 'អស់ស្តុក' : 'Out of stock')}
+                  </span>
+                </div>
+
+                <div className="modal-rating-bar">
+                  <span className="modal-stars">★★★★★</span>
+                  <strong>4.9</strong>
+                  <span>·</span>
+                  <button type="button">{lang === 'km' ? '26 ការវាយតម្លៃ' : '26 verified reviews'}</button>
+                </div>
+
+                <p className="modal-description-v2">{cleanDesc}</p>
+
+                <div className="modal-variant-block">
+                  <div className="modal-variant-head">
+                    <span>{lang === 'km' ? 'ទំហំ (Size)' : 'Select Size'}</span>
+                    <small>{detailSize}</small>
+                  </div>
+                  <div className="modal-size-grid">
+                    {sizeOptions.map((sz) => (
+                      <button
+                        type="button"
+                        key={sz}
+                        className={`modal-size-chip ${detailSize === sz ? 'is-selected' : ''}`}
+                        onClick={() => setDetailSize(sz)}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="modal-action-row">
+                  <div className="quantity-control modal-qty-box">
+                    <button type="button" aria-label="Decrease quantity" onClick={() => setDetailQuantity((quantity) => Math.max(1, quantity - 1))}><Icon name="minus" size={14} /></button>
+                    <span>{detailQuantity}</span>
+                    <button type="button" aria-label="Increase quantity" onClick={() => setDetailQuantity((quantity) => Math.min(Math.max(1, selectedProduct.stock), quantity + 1))}><Icon name="plus" size={14} /></button>
+                  </div>
+                  <button
+                    type="button"
+                    className="button button-dark modal-add-btn"
+                    onClick={() => { addToCart(selectedProduct, detailQuantity, detailSize); setSelectedProduct(null); }}
+                  >
+                    <span>{t.addToBag} · {money(selectedProduct.price * detailQuantity)}</span>
+                    <Icon name="bag" size={17} />
+                  </button>
+                </div>
+
+                <button type="button" className={`modal-wishlist-v2 ${wishlist.includes(selectedProduct.id) ? 'is-saved' : ''}`} onClick={() => toggleWishlist(selectedProduct)}>
+                  <Icon name="heart" size={17} />
+                  {wishlist.includes(selectedProduct.id)
+                    ? (lang === 'km' ? 'បានរក្សាទុកក្នុងបញ្ជីចង់បាន' : 'Saved in Wishlist')
+                    : (lang === 'km' ? 'រក្សាទុកក្នុងបញ្ជីចង់បាន' : 'Add to Wishlist')}
+                </button>
+
+                <div className="modal-trust-grid">
+                  <div>
+                    <strong>🚚 VET & J&T</strong>
+                    <small>{lang === 'km' ? 'ដឹក 1–2 ថ្ងៃ' : '1–2 Day Courier'}</small>
+                  </div>
+                  <div>
+                    <strong>💳 KHQR · ABA</strong>
+                    <small>{lang === 'km' ? 'ACLEDA / COD' : 'Instant Pay'}</small>
+                  </div>
+                  <div>
+                    <strong>🎁 {lang === 'km' ? 'ដឹកហ្វ្រី' : 'Free Ship'}</strong>
+                    <small>{lang === 'km' ? 'លើសពី $50+' : 'Orders $50+'}</small>
+                  </div>
                 </div>
               </div>
-              <button className="button button-dark full-button" onClick={() => { addToCart(selectedProduct, detailQuantity); setSelectedProduct(null); }}>
-                {t.addToBag} <Icon name="bag" size={16} />
-              </button>
-              <button className="modal-wishlist" onClick={() => toggleWishlist(selectedProduct)}>
-                <Icon name="heart" size={17} /> {wishlist.includes(selectedProduct.id) ? (lang === 'km' ? 'បានរក្សាទុកក្នុងបញ្ជីចង់បាន' : 'Saved to wishlist') : (lang === 'km' ? 'រក្សាទុកក្នុងបញ្ជីចង់បាន' : 'Add to wishlist')}
-              </button>
-              <div className="modal-perks">
-                <span>✳ {lang === 'km' ? 'ផលិតផលគុណភាពខ្ពស់ 100%' : '100% Premium Quality'}</span>
-                <span>✳ {lang === 'km' ? 'ដឹកជញ្ជូនតាម VET & J&T Express' : 'Fast delivery via VET & J&T Express'}</span>
-                <span>✳ {lang === 'km' ? 'ដឹកជញ្ជូនឥតគិតថ្លៃលើសពី $50' : 'Free delivery over $50'}</span>
-              </div>
-            </div>
-          </section>
-        </div>
-      )}
+            </section>
+          </div>
+        );
+      })()}
 
       {notice && (
         <div className="toast" role="status">
