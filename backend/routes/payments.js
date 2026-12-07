@@ -344,6 +344,68 @@ const buildPaidOrderPayload = (order, transaction) => ({
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export const promotePaymentSessionToOrder = async ({
+  session,
+  khqrHash = '',
+  payerAccountId = '',
+  paidAt = new Date(),
+}) => {
+  let confirmedOrder = await Order.findOne({ orderNumber: session.orderNumber });
+  if (!confirmedOrder) {
+    for (const item of session.items || []) {
+      const updatedStock = await Product.findOneAndUpdate(
+        { id: item.productId, stock: { $gte: item.quantity } },
+        { $inc: { stock: -item.quantity } },
+      );
+      if (!updatedStock) {
+        // Payment already settled: clamp remaining stock to 0 so confirmed order is never dropped
+        await Product.updateOne({ id: item.productId }, { $set: { stock: 0 } });
+      }
+    }
+
+    try {
+      confirmedOrder = await Order.create({
+        orderNumber: session.orderNumber,
+        userId: session.userId,
+        items: session.items,
+        subtotal: session.subtotal,
+        discount: session.discount,
+        couponCode: session.couponCode,
+        shippingFee: session.shippingFee,
+        total: session.total,
+        totalKhr: session.totalKhr,
+        shippingCarrier: session.shippingCarrier,
+        paymentMethod: session.paymentMethod || 'KHQR',
+        paymentStatus: 'Paid',
+        status: 'Confirmed',
+        customerName: session.customerName,
+        customerPhone: session.customerPhone,
+        selectedProvince: session.selectedProvince,
+        customerDistrict: session.customerDistrict,
+        customerAddress: session.customerAddress,
+        customerNote: session.customerNote,
+        khqrMd5: session.khqrMd5,
+        khqrAccountId: session.khqrAccountId,
+        khqrString: session.khqrString,
+        khqrCurrency: session.khqrCurrency,
+        khqrAmount: session.khqrAmount,
+        khqrExpiresAt: session.khqrExpiresAt,
+        khqrHash,
+        payerAccountId,
+        paidAt,
+      });
+    } catch (createErr) {
+      if (createErr?.code === 11000) {
+        confirmedOrder = await Order.findOne({ orderNumber: session.orderNumber });
+      } else {
+        throw createErr;
+      }
+    }
+  }
+  await PaymentSession.deleteOne({ _id: session._id });
+  return confirmedOrder;
+};
+
 router.post('/khqr/check', async (req, res) => {
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected' });
@@ -502,6 +564,17 @@ router.post('/khqr/check', async (req, res) => {
       });
     }
 
+    const bakongMsg = String(result?.responseMessage || '');
+    if (apiRes.status === 429 || /limit|exceeded|too many|quota/i.test(bakongMsg)) {
+      return sendPending({
+        autoVerifyEnabled: false,
+        rateLimited: true,
+        expiresAt: record.khqrExpiresAt,
+        responseMessage: bakongMsg,
+        error: 'Bakong Open API daily check limit reached. Send your payment slip to Telegram for manual confirmation.',
+      });
+    }
+
     if (result?.responseCode === 0 && result?.data) {
       const txAmount = Number(result.data.amount || 0);
       const expectedAmount = Number(record.khqrAmount || 0);
@@ -528,60 +601,13 @@ router.post('/khqr/check', async (req, res) => {
         existingOrder.paidAt = paidAt;
         confirmedOrder = await existingOrder.save();
       } else {
-        confirmedOrder = await Order.findOne({ orderNumber: lockedSession.orderNumber });
-        if (!confirmedOrder) {
-          for (const item of lockedSession.items || []) {
-            const updatedStock = await Product.findOneAndUpdate(
-              { id: item.productId, stock: { $gte: item.quantity } },
-              { $inc: { stock: -item.quantity } },
-            );
-            if (!updatedStock) {
-              // Payment already settled at Bakong: clamp remaining stock to 0 so paid order is never dropped
-              await Product.updateOne({ id: item.productId }, { $set: { stock: 0 } });
-            }
-          }
-
-          try {
-            confirmedOrder = await Order.create({
-              orderNumber: lockedSession.orderNumber,
-              userId: lockedSession.userId,
-              items: lockedSession.items,
-              subtotal: lockedSession.subtotal,
-              discount: lockedSession.discount,
-              couponCode: lockedSession.couponCode,
-              shippingFee: lockedSession.shippingFee,
-              total: lockedSession.total,
-              totalKhr: lockedSession.totalKhr,
-              shippingCarrier: lockedSession.shippingCarrier,
-              paymentMethod: lockedSession.paymentMethod || 'KHQR',
-              paymentStatus: 'Paid',
-              status: 'Confirmed',
-              customerName: lockedSession.customerName,
-              customerPhone: lockedSession.customerPhone,
-              selectedProvince: lockedSession.selectedProvince,
-              customerDistrict: lockedSession.customerDistrict,
-              customerAddress: lockedSession.customerAddress,
-              customerNote: lockedSession.customerNote,
-              khqrMd5: lockedSession.khqrMd5,
-              khqrAccountId: lockedSession.khqrAccountId,
-              khqrString: lockedSession.khqrString,
-              khqrCurrency: lockedSession.khqrCurrency,
-              khqrAmount: lockedSession.khqrAmount,
-              khqrExpiresAt: lockedSession.khqrExpiresAt,
-              khqrHash,
-              payerAccountId,
-              paidAt,
-            });
-          } catch (createErr) {
-            if (createErr?.code === 11000) {
-              confirmedOrder = await Order.findOne({ orderNumber: lockedSession.orderNumber });
-            } else {
-              throw createErr;
-            }
-          }
-        }
+        confirmedOrder = await promotePaymentSessionToOrder({
+          session: lockedSession,
+          khqrHash,
+          payerAccountId,
+          paidAt,
+        });
         promoted = true;
-        await PaymentSession.deleteOne({ _id: lockedSession._id });
       }
 
       return res.json(buildPaidOrderPayload(confirmedOrder, result.data));

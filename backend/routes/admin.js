@@ -1,5 +1,6 @@
 import express from 'express';
 import Order from '../models/Order.js';
+import PaymentSession from '../models/PaymentSession.js';
 import Product from '../models/Product.js';
 import Setting from '../models/Setting.js';
 import User from '../models/User.js';
@@ -11,6 +12,7 @@ import {
   BAKONG_SETTING_KEY,
   buildDynamicKhqr,
   getEffectiveBakongConfig,
+  promotePaymentSessionToOrder,
   renewBakongTokenWithEmail,
   sanitizePublicBakongConfig,
 } from './payments.js';
@@ -25,10 +27,11 @@ router.get('/overview', async (_req, res) => {
   }
 
   try {
-    const [products, orders, users, subscribers, cmsDoc, bakongCfg] = await Promise.all([
+    const [products, orders, pendingSessions, users, subscribers, cmsDoc, bakongCfg] = await Promise.all([
       Product.find().sort({ id: 1 }).lean(),
       // Only show COD orders or confirmed Paid online orders (hide abandoned unpaid KHQR records)
       Order.find({ $or: [{ paymentMethod: 'COD' }, { paymentStatus: 'Paid' }] }).sort({ createdAt: -1 }).lean(),
+      PaymentSession.find({ status: { $ne: 'Completed' } }).sort({ createdAt: -1 }).lean(),
       User.find({ role: 'customer' }).select('-passwordHash').sort({ createdAt: -1 }).lean(),
       Subscriber.find().sort({ createdAt: -1 }).lean(),
       Setting.findOne({ key: CMS_SETTING_KEY }).lean(),
@@ -75,6 +78,7 @@ router.get('/overview', async (_req, res) => {
         codCount,
       },
       orders,
+      pendingSessions,
       products,
       customers: Array.from(customerSpend.values()),
       subscribers,
@@ -129,6 +133,45 @@ router.delete('/orders/:orderNumber', async (req, res) => {
     const code = decodeURIComponent(req.params.orderNumber).replace(/^#/, '').trim().toUpperCase();
     const deleted = await Order.findOneAndDelete({ orderNumber: code }).lean();
     if (!deleted) return res.status(404).json({ error: 'Order not found' });
+    return res.json({ deleted: true, orderNumber: code });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/sessions/:orderNumber/confirm', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const code = decodeURIComponent(req.params.orderNumber).replace(/^#/, '').trim().toUpperCase();
+    const session = await PaymentSession.findOne({ orderNumber: code });
+    if (!session) {
+      const existing = await Order.findOne({ orderNumber: code });
+      if (existing) return res.json({ order: existing, alreadyConfirmed: true });
+      return res.status(404).json({ error: 'Pending KHQR session not found or already expired' });
+    }
+
+    const order = await promotePaymentSessionToOrder({
+      session,
+      khqrHash: String(req.body?.khqrHash || 'manual-admin-confirm'),
+      payerAccountId: String(req.body?.payerAccountId || 'Verified Slip'),
+      paidAt: new Date(),
+    });
+    return res.json({ order });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete('/sessions/:orderNumber', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const code = decodeURIComponent(req.params.orderNumber).replace(/^#/, '').trim().toUpperCase();
+    const deleted = await PaymentSession.findOneAndDelete({ orderNumber: code }).lean();
+    if (!deleted) return res.status(404).json({ error: 'Pending KHQR session not found' });
     return res.json({ deleted: true, orderNumber: code });
   } catch (error) {
     return res.status(500).json({ error: error.message });

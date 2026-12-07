@@ -96,4 +96,15 @@ export const api = {
       method: 'DELETE',
       token,
     }),
+  confirmAdminSession: (orderNumber, payload, token) =>
+    request(`/admin/sessions/${encodeURIComponent(orderNumber)}/confirm`, {
+      method: 'POST',
+      body: payload || {},
+      token,
+    }),
+  deleteAdminSession: (orderNumber, token) =>
+    request(`/admin/sessions/${encodeURIComponent(orderNumber)}`, {
+      method: 'DELETE',
+      token,
+    }),
 };

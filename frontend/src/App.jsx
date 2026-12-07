@@ -713,7 +713,7 @@ function App() {
     return () => window.clearInterval(timer);
   }, [page, khqrSession?.expiresAt, lastOrder?.paymentStatus]);
 
-  // Auto-poll Bakong Open API check_transaction_by_md5 while waiting for customer payment
+  // Auto-poll Bakong Open API check_transaction_by_md5 with adaptive backoff & visibility pause
   useEffect(() => {
     if (
       page !== 'confirmation'
@@ -731,10 +731,37 @@ function App() {
     if (expMs && Date.now() >= expMs) return undefined;
 
     let active = true;
+    const startedAt = Date.now();
+    let timerId = null;
+    let inFlight = false;
+
+    const getAdaptiveDelay = () => {
+      const elapsedSec = (Date.now() - startedAt) / 1000;
+      if (elapsedSec < 60) return 5000;
+      if (elapsedSec < 180) return 10000;
+      return 20000;
+    };
+
+    const scheduleNext = (delayMs) => {
+      if (!active) return;
+      if (timerId) window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        if (!active || document.visibilityState === 'hidden') return;
+        runCheck();
+      }, delayMs);
+    };
+
     const runCheck = async () => {
+      if (!active || inFlight || document.visibilityState === 'hidden') return;
+      if (expMs && Date.now() >= expMs) return;
+      inFlight = true;
       try {
         const checkRes = await api.checkKhqrStatus({ orderNumber: lastOrder.orderNumber });
         if (!active) return;
+        if (checkRes.rateLimited) {
+          setKhqrTokenError('rate_limited');
+          return;
+        }
         if (checkRes.tokenInvalid || checkRes.tokenError) {
           setKhqrTokenError('unavailable');
           return;
@@ -744,17 +771,29 @@ function App() {
           setNotice(lang === 'km'
             ? `បានទូទាត់ប្រាក់រួចរាល់! (#${lastOrder.orderNumber})`
             : `Payment successful! (#${lastOrder.orderNumber})`);
+          return;
         }
       } catch {
-        // retry on next interval tick
+        // retry on next scheduled tick
+      } finally {
+        inFlight = false;
+      }
+      scheduleNext(getAdaptiveDelay());
+    };
+
+    const handleVisibility = () => {
+      if (active && document.visibilityState === 'visible') {
+        scheduleNext(600);
       }
     };
-    const initTimer = window.setTimeout(runCheck, 1200);
-    const pollId = window.setInterval(runCheck, 2500);
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    scheduleNext(4500);
+
     return () => {
       active = false;
-      window.clearTimeout(initTimer);
-      window.clearInterval(pollId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (timerId) window.clearTimeout(timerId);
     };
   }, [page, lastOrder, backendStatus.dbConnected, khqrSession, khqrTokenError, lang, applyPaidOrderResult]);
 
@@ -1347,6 +1386,13 @@ function App() {
     setKhqrChecking(true);
     try {
       const res = await api.checkKhqrStatus({ orderNumber: ordNum });
+      if (res.rateLimited) {
+        setKhqrTokenError('rate_limited');
+        setNotice(lang === 'km'
+          ? 'Bakong API ដល់កម្រិតប្រចាំថ្ងៃ (100/ថ្ងៃ) — សូមផ្ញើវិក្កយបត្រមក Telegram ដើម្បី Admin បញ្ជាក់!'
+          : 'Bakong daily API check limit (100/day) reached — please send your slip via Telegram.');
+        return;
+      }
       if (res.tokenInvalid || res.tokenError) {
         setKhqrTokenError('unavailable');
         setNotice(lang === 'km'
@@ -1541,6 +1587,30 @@ function App() {
     }
   };
 
+  const handleConfirmAdminSession = async (orderCode) => {
+    try {
+      await api.confirmAdminSession(orderCode, {}, adminToken);
+      await Promise.all([refreshBackendData(), refreshAdminOverview()]);
+      setNotice(lang === 'km' ? `បានបញ្ជាក់ការបង់ប្រាក់ #${orderCode} រួចរាល់!` : `Confirmed payment for #${orderCode}!`);
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
+    }
+  };
+
+  const handleDismissAdminSession = async (orderCode) => {
+    try {
+      await api.deleteAdminSession(orderCode, adminToken);
+      await refreshAdminOverview();
+      setNotice(lang === 'km' ? `បានលុប Session #${orderCode}` : `Dismissed session #${orderCode}`);
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
+    }
+  };
+
   const handleDeleteProduct = async (productId) => {
     try {
       await api.deleteAdminProduct(productId, adminToken);
@@ -1676,6 +1746,28 @@ function App() {
                 <div className="khqr-live-checking">
                   <i />
                   <span>{lang === 'km' ? 'កំពុងរង់ចាំស្កេន · ផ្ទៀងផ្ទាត់ផ្ទាល់ដោយស្វ័យប្រវត្តិ (Real-time)...' : 'Listening for Bakong payment in real-time...'}</span>
+                </div>
+              )}
+
+              {khqrTokenError === 'rate_limited' && (
+                <div className="khqr-status-box is-warn" style={{ marginTop: '10px' }}>
+                  <strong>{lang === 'km' ? 'Bakong API ដល់កម្រិតប្រចាំថ្ងៃ (100/ថ្ងៃ)' : 'Bakong Daily Auto-Check Limit Reached'}</strong>
+                  <p style={{ marginTop: '4px', fontSize: '12px' }}>
+                    {lang === 'km'
+                      ? 'អ្នកនៅតែអាចស្កេនបង់ប្រាក់តាម QR នេះបានធម្មតា រួចផ្ញើវិក្កយបត្រមក Telegram ខាងក្រោមដើម្បី Admin បញ្ជាក់ភ្លាមៗ!'
+                      : 'Scan & pay normally, then send your payment slip via Telegram below for instant Admin confirmation.'}
+                  </p>
+                </div>
+              )}
+
+              {khqrTokenError === 'unavailable' && (
+                <div className="khqr-status-box is-warn" style={{ marginTop: '10px' }}>
+                  <strong>{lang === 'km' ? 'ប្រព័ន្ធពិនិត្យស្វ័យប្រវត្តិកំពុងផ្អាក' : 'Auto-Verify Temporarily Unavailable'}</strong>
+                  <p style={{ marginTop: '4px', fontSize: '12px' }}>
+                    {lang === 'km'
+                      ? 'សូមស្កេនទូទាត់តាម QR នេះ ហើយផ្ញើវិក្កយបត្រមក Telegram ខាងក្រោម។'
+                      : 'Scan & pay using this QR, then send your payment slip via Telegram below.'}
+                  </p>
                 </div>
               )}
             </>
@@ -3067,6 +3159,7 @@ function App() {
     }
 
     const liveOrders = adminOverview?.orders || [];
+    const livePendingSessions = adminOverview?.pendingSessions || [];
     const liveProducts = adminOverview?.products || products;
     const liveCustomers = adminOverview?.customers || [];
     const liveSubscribers = adminOverview?.subscribers || [];
@@ -4060,6 +4153,54 @@ function App() {
                     interactiveOrders: (adminSection === 'Orders' || adminSection === 'Payments') && backendStatus.dbConnected && liveOrders.length > 0,
                   })}
                 </section>
+
+                {adminSection === 'Payments' && livePendingSessions.length > 0 && (
+                  <section className="admin-panel" style={{ marginTop: '22px' }}>
+                    <div className="admin-panel-heading">
+                      <div>
+                        <h2>{lang === 'km' ? 'Session កំពុងរង់ចាំបង់ KHQR (រយៈពេល 2 ម៉ោង)' : 'Awaiting Bakong KHQR Checkouts (2h TTL)'}</h2>
+                        <p>
+                          {lang === 'km'
+                            ? 'ប្រសិនបើ Bakong ដល់កម្រិតប្រចាំថ្ងៃ ឬអតិថិជនផ្ញើវិក្កយបត្រតាម Telegram អ្នកអាចចុចបញ្ជាក់បង់ប្រាក់នៅទីនេះ។'
+                            : 'Active KHQR sessions not yet marked Paid. Confirm manually only after verifying the customer’s bank slip.'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="admin-table-scroll">
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {livePendingSessions.map((sess) => (
+                            <tr key={sess.orderNumber}>
+                              <td><strong>#{sess.orderNumber}</strong><br /><small style={{ color: 'var(--text-muted)' }}>{formatOrderDate(sess.createdAt)}</small></td>
+                              <td>{sess.customerName}<br /><small style={{ color: 'var(--text-muted)' }}>{sess.customerPhone}</small></td>
+                              <td><strong>{money(sess.total || 0)}</strong><br /><small style={{ color: 'var(--text-muted)' }}>{toRiel(sess.total || 0)}</small></td>
+                              <td><span className="status-pill pending">{sess.status || 'Pending'}</span></td>
+                              <td>
+                                <div className="admin-order-action-group">
+                                  <button type="button" className="admin-view-btn" onClick={() => handleConfirmAdminSession(sess.orderNumber)}>
+                                    ✓ {lang === 'km' ? 'បញ្ជាក់បានបង់' : 'Confirm Paid'}
+                                  </button>
+                                  <button type="button" className="admin-delete-btn" onClick={() => handleDismissAdminSession(sess.orderNumber)}>
+                                    {lang === 'km' ? 'លុប' : 'Dismiss'}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                )}
               </>
             )}
           </div>
