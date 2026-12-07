@@ -4180,7 +4180,7 @@ function App() {
                         <tbody>
                           {livePendingSessions.map((sess) => (
                             <tr key={sess.orderNumber}>
-                              <td><strong>#{sess.orderNumber}</strong><br /><small style={{ color: 'var(--text-muted)' }}>{formatOrderDate(sess.createdAt)}</small></td>
+                              <td><strong>#{sess.orderNumber}</strong><br /><small style={{ color: 'var(--text-muted)' }}>{sess.createdAt ? new Date(sess.createdAt).toLocaleString() : ''}</small></td>
                               <td>{sess.customerName}<br /><small style={{ color: 'var(--text-muted)' }}>{sess.customerPhone}</small></td>
                               <td><strong>{money(sess.total || 0)}</strong><br /><small style={{ color: 'var(--text-muted)' }}>{toRiel(sess.total || 0)}</small></td>
                               <td><span className="status-pill pending">{sess.status || 'Pending'}</span></td>
