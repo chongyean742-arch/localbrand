@@ -1765,17 +1765,17 @@ function App() {
           <button onClick={() => openShop('Bags')}>{t.bags}</button>
           <button onClick={() => openShop('Accessories')}>{t.accessories}</button>
           {mobileMenuOpen && (
-            <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+            <div className="mobile-nav-toggles">
               <button
                 type="button"
-                className="announcement-pill"
+                className="mobile-nav-pill"
                 onClick={() => setLang((curr) => curr === 'km' ? 'en' : 'km')}
               >
-                {lang === 'km' ? '🇰🇭 ខ្មែរ' : '🇺🇸 EN'}
+                {lang === 'km' ? '🇰🇭 ខ្មែរ' : '🇺🇸 English'}
               </button>
               <button
                 type="button"
-                className="announcement-pill"
+                className="mobile-nav-pill"
                 onClick={() => setTheme((curr) => curr === 'light' ? 'dark' : 'light')}
               >
                 {theme === 'light' ? '☀️ Light' : '🌙 Dark'}
@@ -1784,17 +1784,18 @@ function App() {
           )}
         </nav>
 
+        <label className="header-search">
+          <Icon name="search" size={17} />
+          <input
+            aria-label="Search products"
+            placeholder={t.searchPlaceholder}
+            value={search}
+            onChange={(event) => { setSearch(event.target.value); setPage('shop'); }}
+            onFocus={() => page !== 'shop' && go('shop')}
+          />
+        </label>
+
         <div className="header-actions">
-          <label className="header-search">
-            <Icon name="search" size={17} />
-            <input
-              aria-label="Search products"
-              placeholder={t.searchPlaceholder}
-              value={search}
-              onChange={(event) => { setSearch(event.target.value); setPage('shop'); }}
-              onFocus={() => page !== 'shop' && go('shop')}
-            />
-          </label>
           <button className="icon-button header-account" aria-label={t.myAccount} onClick={() => go('account')}>
             <Icon name="user" />
           </button>
