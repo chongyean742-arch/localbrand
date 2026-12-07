@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import './config/env.js';
 import express from 'express';
 import cors from 'cors';
@@ -9,20 +12,29 @@ import authRoutes from './routes/auth.js';
 import orderRoutes from './routes/orders.js';
 import adminRoutes from './routes/admin.js';
 import cmsRoutes from './routes/cms.js';
+import paymentRoutes from './routes/payments.js';
 import subscriberRoutes from './routes/subscribers.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDistDir = path.resolve(__dirname, '..', 'frontend', 'dist');
+const frontendIndexHtml = path.join(frontendDistDir, 'index.html');
 
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim())
+app.set('trust proxy', 1);
+
+const allowedOrigins = [
+  ...(process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','),
+  process.env.RENDER_EXTERNAL_URL || '',
+]
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(cors({
   origin(origin, callback) {
     if (!origin) return callback(null, true);
-    if (allowedOrigins.includes('*') || allowedOrigins.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalized)) {
       return callback(null, true);
     }
     return callback(new Error(`Origin ${origin} not allowed by CORS`));
@@ -47,7 +59,28 @@ app.use('/api/auth', authRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/cms', cmsRoutes);
+app.use('/api/payments', paymentRoutes);
 app.use('/api/subscribers', subscriberRoutes);
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API route not found' });
+});
+
+if (fs.existsSync(frontendIndexHtml)) {
+  app.use('/localbrand', express.static(frontendDistDir));
+  app.use(express.static(frontendDistDir));
+  app.get('*', (_req, res) => {
+    res.sendFile(frontendIndexHtml);
+  });
+} else {
+  app.get('/', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'localbrand-cambodia-api',
+      health: '/api/health',
+    });
+  });
+}
 
 app.use((err, _req, res, _next) => {
   console.error('Unhandled backend error:', err);

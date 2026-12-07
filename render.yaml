@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: localbrand-cambodia
+    runtime: node
+    plan: free
+    buildCommand: npm run render:build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@localbrand.com.kh
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_ORIGIN
+        value: https://chongyean742-arch.github.io
+      - key: BAKONG_ACCOUNT_ID
+        sync: false
+      - key: BAKONG_MERCHANT_NAME
+        value: LOCALBRAND SHOP
+      - key: BAKONG_MERCHANT_CITY
+        value: Phnom Penh
+      - key: BAKONG_CURRENCY
+        value: USD
+      - key: BAKONG_DEVELOPER_EMAIL
+        sync: false
+      - key: BAKONG_API_TOKEN
+        sync: false

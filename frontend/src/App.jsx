@@ -50,7 +50,7 @@ const cambodiaProvinces = [
 
 const translations = {
   km: {
-    announcement: 'ដឹកជញ្ជូនទូទាំង 25 ខេត្ត/ក្រុង តាម VET & J&T Express · ទូទាត់តាម KHQR, ABA & ACLEDA (Free $50+)',
+    announcement: 'ដឹកជញ្ជូនឥតគិតថ្លៃ (Free Delivery) នៅភ្នំពេញ · 25 ខេត្ត/ក្រុង តាម VET & J&T (Free $50+)',
     home: 'ទំព័រដើម',
     shop: 'ទំនិញ',
     clothing: 'សម្លៀកបំពាក់',
@@ -118,17 +118,13 @@ const translations = {
     carrierSection: '02 — សេវាដឹកជញ្ជូន (VET & J&T)',
     carrierTitle: 'ជ្រើសរើសក្រុមហ៊ុនដឹកជញ្ជូន',
     vetTitle: 'VET Express (វីរៈប៊ុនថាំ)',
-    vetDesc: 'ដឹកជញ្ជូនរហ័សទូទាំង 25 ខេត្ត/ក្រុង និងមានសាខាទទួលទូទាំងប្រទេស (1 - 2 ថ្ងៃ)',
+    vetDesc: 'ភ្នំពេញ Free Delivery · បណ្តាខេត្ត $2.00 (ឥតគិតថ្លៃសម្រាប់ $50+)',
     jntTitle: 'J&T Express (JND Express)',
-    jntDesc: 'សេវាដឹកជញ្ជូនផ្ទាល់ដល់មាត់ទ្វារផ្ទះ ឬកន្លែងធ្វើការ (1 - 2 ថ្ងៃ)',
-    paymentSection: '03 — វិធីសាស្ត្រទូទាត់ (ABA, ACLEDA, KHQR, COD)',
-    paymentTitle: 'ជ្រើសរើសការបង់ប្រាក់',
-    khqrTitle: 'KHQR (Bakong) — ស្កេនទូទាត់គ្រប់ធនាគារ',
-    khqrDesc: 'ស្កេនទូទាត់ងាយស្រួលជាមួយ ABA, ACLEDA, Sathapana, Wing, Canadia, TrueMoney...',
-    abaTitle: 'ABA Mobile (ABA PayWay / KHQR)',
-    abaDesc: 'ទូទាត់ផ្ទាល់តាម ABA Mobile App (គណនី: 001 888 999 - LOCALBRAND SHOP)',
-    acledaTitle: 'ACLEDA Mobile (ACLEDA QR)',
-    acledaDesc: 'ទូទាត់តាម ACLEDA Mobile App (គណនី: 012 345 678 - LOCALBRAND CO., LTD)',
+    jntDesc: 'ភ្នំពេញ Free Delivery · បណ្តាខេត្ត $2.50 (ឥតគិតថ្លៃសម្រាប់ $50+)',
+    paymentSection: '03 — វិធីសាស្ត្រទូទាត់ (Payment Method)',
+    paymentTitle: 'ជ្រើសរើសវិធីទូទាត់ប្រាក់',
+    khqrTitle: 'Bakong KHQR — ស្កេនទូទាត់គ្រប់ធនាគារ',
+    khqrDesc: 'ស្កេនតាម ABA, ACLEDA, Bakong, Wing ឬធនាគារណាមួយ (បង្ហាញ QR បន្ទាប់ពីចុច Confirm Order)',
     codTitle: 'Cash on Delivery (បង់ប្រាក់ពេលទទួលទំនិញ)',
     codDesc: 'ទូទាត់ប្រាក់សុទ្ធជូនអ្នកដឹកជញ្ជូនពេលទំនិញមកដល់ដៃ',
     confirmOrder: 'បញ្ជាទិញឥឡូវនេះ',
@@ -152,7 +148,7 @@ const translations = {
     copyAccount: 'ចម្លងលេខគណនី',
   },
   en: {
-    announcement: 'Nationwide delivery via VET & J&T Express · Pay with KHQR, ABA & ACLEDA (Free over $50)',
+    announcement: 'Free Delivery in Phnom Penh · Nationwide via VET & J&T Express (Free provinces $50+)',
     home: 'Home',
     shop: 'Shop',
     clothing: 'Clothing',
@@ -220,17 +216,13 @@ const translations = {
     carrierSection: '02 — Delivery Partner (VET & J&T)',
     carrierTitle: 'Select Delivery Carrier',
     vetTitle: 'VET Express (Vireak Buntham)',
-    vetDesc: 'Fast nationwide courier delivery across 25 provinces with extensive branches (1-2 days)',
+    vetDesc: 'Free in Phnom Penh · Provinces $2.00 (Free over $50)',
     jntTitle: 'J&T Express (JND Express)',
-    jntDesc: 'Direct door-to-door courier service to your home or office (1-2 days)',
-    paymentSection: '03 — Payment Method (ABA, ACLEDA, KHQR, COD)',
+    jntDesc: 'Free in Phnom Penh · Provinces $2.50 (Free over $50)',
+    paymentSection: '03 — Payment Method',
     paymentTitle: 'Select Payment Method',
-    khqrTitle: 'KHQR (Bakong) — Scan with any bank app',
-    khqrDesc: 'Universal instant QR payment with ABA, ACLEDA, Sathapana, Wing, Canadia, TrueMoney...',
-    abaTitle: 'ABA Mobile (ABA PayWay / KHQR)',
-    abaDesc: 'Pay directly with ABA Mobile App (Account: 001 888 999 - LOCALBRAND SHOP)',
-    acledaTitle: 'ACLEDA Mobile (ACLEDA QR)',
-    acledaDesc: 'Pay directly with ACLEDA Mobile App (Account: 012 345 678 - LOCALBRAND CO., LTD)',
+    khqrTitle: 'Bakong KHQR — Scan with Any Bank App',
+    khqrDesc: 'Pay with ABA, ACLEDA, Bakong, Wing & any bank app (QR opens after clicking Confirm Order)',
     codTitle: 'Cash on Delivery (COD)',
     codDesc: 'Pay cash directly to the delivery courier when your package arrives',
     confirmOrder: 'Confirm Order',
@@ -257,6 +249,7 @@ const translations = {
 
 const money = (amount) => `$${Number(amount).toFixed(2)}`;
 const toRiel = (amount) => `៛${(Math.round(Number(amount) * 4100)).toLocaleString()}`;
+const calcRemainingSeconds = (expiresAt) => (expiresAt ? Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000)) : 0);
 
 const readSaved = (key, fallback) => {
   try {
@@ -391,6 +384,7 @@ const Icon = ({ name, size = 19 }) => {
     copy: <><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>,
     upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></>,
     image: <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></>,
+    qr: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14v1" /></>,
   };
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 };
@@ -441,6 +435,7 @@ function App() {
   const [orderNumber, setOrderNumber] = useState('');
   const [trackingResult, setTrackingResult] = useState(null);
   const [authMode, setAuthMode] = useState('Login');
+  const [redirectAfterAuth, setRedirectAfterAuth] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Admin States
@@ -479,14 +474,49 @@ function App() {
   const [lastOrder, setLastOrder] = useState(null);
   const [submittingOrder, setSubmittingOrder] = useState(false);
 
+  // Real Bakong KHQR States
+  const [khqrPublicStatus, setKhqrPublicStatus] = useState({
+    configured: false,
+    autoVerifyEnabled: false,
+    currency: 'USD',
+    merchantName: 'LOCALBRAND SHOP',
+  });
+  const [khqrSession, setKhqrSession] = useState(null);
+  const [khqrLoading, setKhqrLoading] = useState(false);
+  const [khqrChecking, setKhqrChecking] = useState(false);
+  const [khqrSecondsLeft, setKhqrSecondsLeft] = useState(null);
+  const [khqrTokenError, setKhqrTokenError] = useState('');
+  const [bakongDraft, setBakongDraft] = useState({
+    accountType: 'individual',
+    bakongAccountId: '',
+    merchantName: 'LOCALBRAND SHOP',
+    merchantCity: 'Phnom Penh',
+    currency: 'USD',
+    mobileNumber: '',
+    merchantId: '',
+    acquiringBank: '',
+    developerEmail: '',
+    apiUrl: 'https://api-bakong.nbc.gov.kh/v1',
+    apiToken: '',
+    hasApiToken: false,
+    tokenExpiresAt: null,
+    tokenExpired: false,
+    autoVerifyReady: false,
+    apiTokenMask: '',
+  });
+  const [savingBakong, setSavingBakong] = useState(false);
+  const [renewingBakong, setRenewingBakong] = useState(false);
+  const [bakongTestQr, setBakongTestQr] = useState(null);
+
   const t = translations[lang] || translations.km;
 
   const refreshBackendData = useCallback(async () => {
     try {
-      const [healthRes, prodRes, cmsRes] = await Promise.all([
+      const [healthRes, prodRes, cmsRes, khqrRes] = await Promise.all([
         api.health(),
         api.getProducts(),
         api.getCmsMedia().catch(() => null),
+        api.getKhqrPublicStatus().catch(() => null),
       ]);
       setBackendStatus({
         checked: true,
@@ -506,6 +536,9 @@ function App() {
         } catch {
           // ignore storage quota errors on large base64 cache
         }
+      }
+      if (khqrRes) {
+        setKhqrPublicStatus(khqrRes);
       }
     } catch {
       setBackendStatus({
@@ -528,6 +561,9 @@ function App() {
         setCmsMedia(nextCms);
         setCmsDraft(nextCms);
       }
+      if (data?.bakongConfig) {
+        setBakongDraft((curr) => ({ ...curr, ...data.bakongConfig, apiToken: '' }));
+      }
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         setAdminToken('');
@@ -539,8 +575,13 @@ function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.health(), api.getProducts(), api.getCmsMedia().catch(() => null)])
-      .then(([healthRes, prodRes, cmsRes]) => {
+    Promise.all([
+      api.health(),
+      api.getProducts(),
+      api.getCmsMedia().catch(() => null),
+      api.getKhqrPublicStatus().catch(() => null),
+    ])
+      .then(([healthRes, prodRes, cmsRes, khqrRes]) => {
         if (!active) return;
         setBackendStatus({
           checked: true,
@@ -560,6 +601,9 @@ function App() {
           } catch {
             // ignore storage quota errors
           }
+        }
+        if (khqrRes) {
+          setKhqrPublicStatus(khqrRes);
         }
       })
       .catch(() => {
@@ -587,7 +631,11 @@ function App() {
     if (page === 'admin' && adminAuthenticated && adminToken && backendStatus.online && backendStatus.dbConnected) {
       api.getAdminOverview(adminToken)
         .then((data) => {
-          if (active) setAdminOverview(data);
+          if (!active) return;
+          setAdminOverview(data);
+          if (data?.bakongConfig) {
+            setBakongDraft((curr) => ({ ...curr, ...data.bakongConfig, apiToken: '' }));
+          }
         })
         .catch((error) => {
           if (active && (error.status === 401 || error.status === 403)) {
@@ -600,6 +648,115 @@ function App() {
     }
     return () => { active = false; };
   }, [page, adminAuthenticated, adminToken, backendStatus.online, backendStatus.dbConnected]);
+
+  const applyPaidOrderResult = useCallback((targetOrderNumber, res) => {
+    setCart([]);
+    setCouponApplied(false);
+    setCoupon('');
+    setLastOrder((curr) => (curr && curr.orderNumber === targetOrderNumber
+      ? {
+        ...curr,
+        ...(res.order || {}),
+        paymentStatus: 'Paid',
+        status: res.status || res.order?.status || 'Confirmed',
+        paidAt: res.paidAt || res.order?.paidAt,
+        khqrHash: res.khqrHash || res.order?.khqrHash,
+        payerAccountId: res.payerAccountId || res.order?.payerAccountId,
+      }
+      : curr));
+    if (authToken && backendStatus.dbConnected) {
+      api.getMyOrders(authToken).then((r) => setMyOrders(r.orders || [])).catch(() => {});
+    }
+    refreshBackendData();
+  }, [authToken, backendStatus.dbConnected, refreshBackendData]);
+
+  // Auto-generate dynamic Bakong KHQR for unpaid non-COD orders on confirmation page
+  useEffect(() => {
+    if (
+      page !== 'confirmation'
+      || !lastOrder?.orderNumber
+      || lastOrder.paymentMethod === 'COD'
+      || lastOrder.paymentStatus === 'Paid'
+      || !backendStatus.dbConnected
+      || khqrSession?.orderNumber === lastOrder.orderNumber
+    ) {
+      return undefined;
+    }
+    let active = true;
+    api.generateKhqr({ orderNumber: lastOrder.orderNumber })
+      .then((res) => {
+        if (!active) return;
+        setKhqrSession(res);
+        setKhqrTokenError('');
+        if (res.expiresAt) {
+          setKhqrSecondsLeft(calcRemainingSeconds(res.expiresAt));
+        }
+        if (res.paid) {
+          setLastOrder((curr) => (curr && curr.orderNumber === lastOrder.orderNumber
+            ? { ...curr, paymentStatus: 'Paid', status: res.status || 'Confirmed', paidAt: res.paidAt, khqrHash: res.khqrHash }
+            : curr));
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [page, lastOrder, backendStatus.dbConnected, khqrSession?.orderNumber]);
+
+  // Live KHQR countdown clock (1s tick)
+  useEffect(() => {
+    if (page !== 'confirmation' || !khqrSession?.expiresAt || lastOrder?.paymentStatus === 'Paid') {
+      return undefined;
+    }
+    const targetMs = new Date(khqrSession.expiresAt).getTime();
+    const timer = window.setInterval(() => {
+      setKhqrSecondsLeft(Math.max(0, Math.floor((targetMs - Date.now()) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [page, khqrSession?.expiresAt, lastOrder?.paymentStatus]);
+
+  // Auto-poll Bakong Open API check_transaction_by_md5 while waiting for customer payment
+  useEffect(() => {
+    if (
+      page !== 'confirmation'
+      || !lastOrder?.orderNumber
+      || lastOrder.paymentMethod === 'COD'
+      || lastOrder.paymentStatus === 'Paid'
+      || !backendStatus.dbConnected
+      || !khqrSession?.configured
+      || !khqrSession?.autoVerifyEnabled
+      || khqrTokenError
+    ) {
+      return undefined;
+    }
+    const expMs = khqrSession.expiresAt ? new Date(khqrSession.expiresAt).getTime() : 0;
+    if (expMs && Date.now() >= expMs) return undefined;
+
+    let active = true;
+    const runCheck = async () => {
+      try {
+        const checkRes = await api.checkKhqrStatus({ orderNumber: lastOrder.orderNumber });
+        if (!active) return;
+        if (checkRes.tokenInvalid || checkRes.tokenError) {
+          setKhqrTokenError('unavailable');
+          return;
+        }
+        if (checkRes.paid) {
+          applyPaidOrderResult(lastOrder.orderNumber, checkRes);
+          setNotice(lang === 'km'
+            ? `បានទូទាត់ប្រាក់រួចរាល់! (#${lastOrder.orderNumber})`
+            : `Payment successful! (#${lastOrder.orderNumber})`);
+        }
+      } catch {
+        // retry on next interval tick
+      }
+    };
+    const initTimer = window.setTimeout(runCheck, 1200);
+    const pollId = window.setInterval(runCheck, 2500);
+    return () => {
+      active = false;
+      window.clearTimeout(initTimer);
+      window.clearInterval(pollId);
+    };
+  }, [page, lastOrder, backendStatus.dbConnected, khqrSession, khqrTokenError, lang, applyPaidOrderResult]);
 
   useEffect(() => {
     const handleRouteChange = () => {
@@ -657,11 +814,10 @@ function App() {
   const discount = couponApplied ? subtotal * 0.1 : 0;
 
   const isPhnomPenh = selectedProvince.includes('Phnom Penh');
-  const baseShippingFee = isPhnomPenh
-    ? (shippingCarrier === 'VET' ? 1.50 : 1.75)
-    : (shippingCarrier === 'VET' ? 2.00 : 2.50);
-  const shippingFee = (subtotal - discount) >= 50 ? 0 : baseShippingFee;
+  const baseShippingFee = isPhnomPenh ? 0 : (shippingCarrier === 'VET' ? 2.00 : 2.50);
+  const shippingFee = isPhnomPenh || (subtotal - discount) >= 50 ? 0 : baseShippingFee;
   const grandTotal = Math.max(0, subtotal - discount) + (cart.length ? shippingFee : 0);
+  const isCustomerAuthenticated = Boolean(signedInEmail && (!backendStatus.dbConnected || authToken));
 
   const filteredProducts = useMemo(() => {
     const filtered = products.filter((product) => {
@@ -697,18 +853,61 @@ function App() {
   };
 
   const addToCart = (product, quantity = 1, size = '') => {
+    const liveProduct = products.find((p) => p.id === product.id) || product;
+    const maxStock = Math.max(0, Number(liveProduct?.stock ?? 0));
+    if (maxStock <= 0) {
+      setNotice(lang === 'km' ? 'ទំនិញនេះអស់ពីស្តុកហើយ' : 'This item is currently out of stock');
+      return;
+    }
+
+    const existingQty = cart.find((item) => item.id === product.id)?.quantity || 0;
+    if (existingQty >= maxStock) {
+      setNotice(lang === 'km'
+        ? `មានស្តុកត្រឹមតែ ${maxStock} មុខប៉ុណ្ណោះ`
+        : `Only ${maxStock} left in stock for ${product.name}`);
+      return;
+    }
+
+    const clampedNotice = existingQty + quantity > maxStock;
     setCart((current) => {
       const found = current.find((item) => item.id === product.id);
       return found
-        ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + quantity, selectedSize: size || item.selectedSize } : item)
-        : [...current, { ...product, quantity, ...(size ? { selectedSize: size } : {}) }];
+        ? current.map((item) => (item.id === product.id
+          ? {
+            ...item,
+            quantity: Math.min(maxStock, item.quantity + quantity),
+            selectedSize: size || item.selectedSize,
+          }
+          : item))
+        : [...current, { ...liveProduct, quantity: Math.min(maxStock, quantity), ...(size ? { selectedSize: size } : {}) }];
     });
-    setNotice(lang === 'km' ? `${product.nameKm || product.name} បានបញ្ចូលទៅកន្ត្រក` : `${product.name} added to your bag`);
+    setNotice(clampedNotice
+      ? (lang === 'km' ? `បានបន្ថែមដល់ស្តុកអតិបរមា (${maxStock})` : `Maximum available quantity (${maxStock}) added to your bag`)
+      : (lang === 'km' ? `${product.nameKm || product.name} បានបញ្ចូលទៅកន្ត្រក` : `${product.name} added to your bag`));
   };
 
-  const updateQuantity = (id, change) => setCart((current) => current
-    .map((item) => item.id === id ? { ...item, quantity: item.quantity + change } : item)
-    .filter((item) => item.quantity > 0));
+  const updateQuantity = (id, change) => {
+    const liveProduct = products.find((p) => p.id === id);
+    const maxStock = liveProduct ? Math.max(0, Number(liveProduct.stock ?? 0)) : null;
+    if (change > 0 && maxStock !== null) {
+      const existing = cart.find((item) => item.id === id);
+      if (existing && existing.quantity >= maxStock) {
+        setNotice(lang === 'km'
+          ? `មានស្តុកត្រឹមតែ ${maxStock} មុខប៉ុណ្ណោះ`
+          : `Maximum ${maxStock} available in stock`);
+        return;
+      }
+    }
+
+    setCart((current) => current
+      .map((item) => {
+        if (item.id !== id) return item;
+        const rawNext = item.quantity + change;
+        const nextQty = maxStock !== null && change > 0 ? Math.min(maxStock, rawNext) : rawNext;
+        return { ...item, quantity: nextQty };
+      })
+      .filter((item) => item.quantity > 0));
+  };
 
   const toggleWishlist = (product) => {
     const exists = wishlist.includes(product.id);
@@ -734,18 +933,33 @@ function App() {
 
   const startCheckout = () => {
     if (!cart.length) return;
+    if (!isCustomerAuthenticated) {
+      setRedirectAfterAuth('checkout');
+      setAuthMode('Login');
+      setNotice(lang === 'km' ? 'សូមចូលគណនី ឬបង្កើតគណនីជាមុនសិន ដើម្បីទិញទំនិញ!' : 'Please sign in or register first to buy.');
+      go('auth');
+      return;
+    }
     go('checkout');
   };
 
   const placeOrder = async (event) => {
     event.preventDefault();
     if (!cart.length || submittingOrder) return;
+    if (!isCustomerAuthenticated) {
+      setRedirectAfterAuth('checkout');
+      setAuthMode('Login');
+      setNotice(lang === 'km' ? 'សូមចូលគណនីជាមុនសិន ដើម្បីបញ្ជាទិញ!' : 'Please sign in first to complete your purchase.');
+      go('auth');
+      return;
+    }
 
+    const chosenMethod = paymentMethod === 'COD' ? 'COD' : 'KHQR';
     const payload = {
-      items: cart.map((item) => ({ id: item.id, quantity: item.quantity })),
+      items: cart.map((item) => ({ id: item.id, quantity: item.quantity, selectedSize: item.selectedSize || '' })),
       couponCode: couponApplied ? 'WELCOME10' : '',
       shippingCarrier,
-      paymentMethod,
+      paymentMethod: chosenMethod,
       customerName: customerName || (lang === 'km' ? 'អតិថិជន' : 'Customer'),
       customerPhone: customerPhone || '012 345 678',
       selectedProvince,
@@ -761,12 +975,17 @@ function App() {
         const savedOrder = res.order;
         setOrderNumber(savedOrder.orderNumber);
         setLastOrder(savedOrder);
-        setCart([]);
-        setCouponApplied(false);
-        setCoupon('');
-        refreshBackendData();
-        if (authToken) {
-          api.getMyOrders(authToken).then((r) => setMyOrders(r.orders || [])).catch(() => {});
+        setKhqrSession(res.khqr || null);
+        setKhqrTokenError('');
+        setKhqrSecondsLeft(res.khqr?.expiresAt ? calcRemainingSeconds(res.khqr.expiresAt) : null);
+        if (chosenMethod === 'COD') {
+          setCart([]);
+          setCouponApplied(false);
+          setCoupon('');
+          if (authToken) {
+            api.getMyOrders(authToken).then((r) => setMyOrders(r.orders || [])).catch(() => {});
+          }
+          refreshBackendData();
         }
         go('confirmation');
         return;
@@ -774,6 +993,16 @@ function App() {
       throw Object.assign(new Error('Offline fallback'), { isNetworkError: true });
     } catch (error) {
       if (!error.isNetworkError && error.status !== 503) {
+        if (error.status === 401) {
+          setAuthToken('');
+          setSignedInEmail('');
+          localStorage.removeItem('localbrand-token');
+          localStorage.removeItem('localbrand-session');
+          setRedirectAfterAuth('checkout');
+          setNotice(lang === 'km' ? 'សូមចូលគណនីម្តងទៀត ដើម្បីបញ្ជាទិញ!' : 'Please sign in again to place your order.');
+          go('auth');
+          return;
+        }
         setNotice(error.message);
         return;
       }
@@ -787,7 +1016,8 @@ function App() {
         subtotal: subtotal - discount,
         shippingFee,
         shippingCarrier,
-        paymentMethod,
+        paymentMethod: chosenMethod,
+        paymentStatus: 'Pending',
         customerName: payload.customerName,
         customerPhone: payload.customerPhone,
         selectedProvince,
@@ -798,9 +1028,11 @@ function App() {
       };
       setOrderNumber(newOrderNum);
       setLastOrder(fallbackOrder);
-      setCart([]);
-      setCouponApplied(false);
-      setCoupon('');
+      if (chosenMethod === 'COD') {
+        setCart([]);
+        setCouponApplied(false);
+        setCoupon('');
+      }
       if (error.status === 503) {
         setNotice(lang === 'km'
           ? 'ការបញ្ជាទិញរក្សាទុកបណ្តោះអាសន្ន — សូមបញ្ចូល MongoDB password ក្នុង backend/.env'
@@ -853,7 +1085,12 @@ function App() {
         setNotice(authMode === 'Register'
           ? (lang === 'km' ? 'បង្កើតគណនីក្នុង MongoDB បានជោគជ័យ!' : 'Account created in MongoDB!')
           : (lang === 'km' ? 'ចូលប្រើប្រាស់បានជោគជ័យ' : 'Signed in successfully'));
-        go('account');
+        if (redirectAfterAuth === 'checkout' && cart.length) {
+          setRedirectAfterAuth('');
+          go('checkout');
+        } else {
+          go('account');
+        }
         return;
       }
 
@@ -873,7 +1110,12 @@ function App() {
         setSignedInEmail(email);
         setAccountSection('Profile');
         setNotice(lang === 'km' ? 'បង្កើតគណនីបានជោគជ័យ!' : 'Account created successfully!');
-        go('account');
+        if (redirectAfterAuth === 'checkout' && cart.length) {
+          setRedirectAfterAuth('');
+          go('checkout');
+        } else {
+          go('account');
+        }
         return;
       }
       const account = accounts.find((savedAccount) => savedAccount.email === email);
@@ -890,7 +1132,12 @@ function App() {
       setSignedInEmail(email);
       setAccountSection('Profile');
       setNotice(lang === 'km' ? 'ចូលប្រើប្រាស់បានជោគជ័យ' : 'You are now signed in');
-      go('account');
+      if (redirectAfterAuth === 'checkout' && cart.length) {
+        setRedirectAfterAuth('');
+        go('checkout');
+      } else {
+        go('account');
+      }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Error processing authentication.');
     }
@@ -1069,6 +1316,145 @@ function App() {
     }
   };
 
+  const requestOrderKhqr = async (ordNum, { currency, regenerate = false } = {}) => {
+    if (!ordNum || khqrLoading) return;
+    setKhqrLoading(true);
+    setKhqrTokenError('');
+    try {
+      const res = await api.generateKhqr({
+        orderNumber: ordNum,
+        ...(currency ? { currency } : {}),
+        regenerate,
+      });
+      setKhqrSession(res);
+      if (res.expiresAt) {
+        setKhqrSecondsLeft(calcRemainingSeconds(res.expiresAt));
+      }
+      if (res.paid) {
+        setLastOrder((curr) => (curr && curr.orderNumber === ordNum
+          ? { ...curr, paymentStatus: 'Paid', status: res.status || 'Confirmed', paidAt: res.paidAt, khqrHash: res.khqrHash }
+          : curr));
+      }
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setKhqrLoading(false);
+    }
+  };
+
+  const verifyKhqrNow = async (ordNum) => {
+    if (!ordNum || khqrChecking) return;
+    setKhqrChecking(true);
+    try {
+      const res = await api.checkKhqrStatus({ orderNumber: ordNum });
+      if (res.tokenInvalid || res.tokenError) {
+        setKhqrTokenError('unavailable');
+        setNotice(lang === 'km'
+          ? 'ប្រព័ន្ធពិនិត្យស្វ័យប្រវត្តិកំពុងផ្អាក — សូមផ្ញើវិក្កយបត្រមក Telegram ឬរង់ចាំ Admin ពិនិត្យ!'
+          : 'Auto-check is temporarily unavailable — send slip to Telegram after paying.');
+        return;
+      }
+      if (res.paid) {
+        applyPaidOrderResult(ordNum, res);
+        setNotice(lang === 'km' ? 'បានបញ្ជាក់ការទូទាត់ Bakong KHQR រួចរាល់!' : 'Bakong KHQR payment confirmed!');
+      } else {
+        setNotice(res.message || res.responseMessage || (lang === 'km' ? 'មិនទាន់ឃើញការទូទាត់ប្រាក់នៅឡើយទេ — សូមស្កេនរួចសាកល្បងម្តងទៀត' : 'Payment not received yet — scan QR and check again.'));
+      }
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setKhqrChecking(false);
+    }
+  };
+
+  const handleCancelKhqrPayment = async () => {
+    const code = lastOrder?.orderNumber;
+    if (code && backendStatus.online && backendStatus.dbConnected && authToken) {
+      try {
+        await api.cancelKhqrOrder({ orderNumber: code }, authToken);
+        refreshBackendData();
+      } catch {
+        // return to checkout gracefully even if already cleaned up
+      }
+    }
+    setKhqrSession(null);
+    setKhqrTokenError('');
+    setKhqrSecondsLeft(null);
+    setLastOrder(null);
+    setNotice(lang === 'km' ? 'បានត្រឡប់ទៅ Checkout — កន្ត្រកទំនិញរបស់អ្នកនៅដដែល' : 'Returned to checkout with your bag intact');
+    go('checkout');
+  };
+
+  const handleDownloadKhqr = (dataUrl, orderCode) => {
+    if (!dataUrl) return;
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = `Bakong-KHQR-${orderCode || 'Order'}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setNotice(lang === 'km' ? 'បានទាញយករូបភាព Bakong KHQR!' : 'Downloaded Bakong KHQR PNG!');
+  };
+
+  const handleSaveBakongConfig = async (event, { clearToken = false } = {}) => {
+    if (event) event.preventDefault();
+    if (savingBakong) return;
+    setSavingBakong(true);
+    try {
+      const res = await api.saveAdminBakongConfig({ ...bakongDraft, clearToken }, adminToken);
+      if (res.bakongConfig) {
+        setBakongDraft((curr) => ({ ...curr, ...res.bakongConfig, apiToken: '' }));
+        setKhqrPublicStatus({
+          configured: res.bakongConfig.configured,
+          autoVerifyEnabled: res.bakongConfig.autoVerifyReady,
+          currency: res.bakongConfig.currency,
+          merchantName: res.bakongConfig.merchantName,
+        });
+      }
+      if (res.testPreview) {
+        setBakongTestQr(res.testPreview);
+      } else {
+        setBakongTestQr(null);
+      }
+      await refreshAdminOverview();
+      setNotice(lang === 'km' ? 'បានរក្សាទុក និងតេស្ត Bakong KHQR ជោគជ័យ!' : 'Saved & tested Bakong KHQR settings!');
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
+    } finally {
+      setSavingBakong(false);
+    }
+  };
+
+  const handleRenewBakongToken = async () => {
+    if (renewingBakong) return;
+    setRenewingBakong(true);
+    try {
+      const res = await api.renewAdminBakongToken({
+        developerEmail: bakongDraft.developerEmail,
+        apiUrl: bakongDraft.apiUrl,
+      }, adminToken);
+      if (res.bakongConfig) {
+        setBakongDraft((curr) => ({ ...curr, ...res.bakongConfig, apiToken: '' }));
+        setKhqrPublicStatus({
+          configured: res.bakongConfig.configured,
+          autoVerifyEnabled: res.bakongConfig.autoVerifyReady,
+          currency: res.bakongConfig.currency,
+          merchantName: res.bakongConfig.merchantName,
+        });
+      }
+      await refreshAdminOverview();
+      setNotice(lang === 'km' ? 'បានបន្តសុពលភាព Bakong Token ថ្មីជោគជ័យ!' : 'Renewed Bakong API token successfully!');
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setNotice(error.message);
+      }
+    } finally {
+      setRenewingBakong(false);
+    }
+  };
+
   const handleSaveProduct = async (event) => {
     event.preventDefault();
     if (savingProduct) return;
@@ -1203,58 +1589,138 @@ function App() {
     go('shop');
   };
 
-  const KhqrCard = ({ amount, orderId, method = 'KHQR' }) => (
-    <div className="khqr-card">
-      <div className="khqr-card-header">
-        <span>KHQR</span>
-        <span>Bakong 🇰🇭</span>
-      </div>
-      <div className="khqr-card-body">
-        <div className="khqr-merchant">LOCALBRAND OFFICIAL</div>
-        <div className="khqr-amount-usd">{money(amount)}</div>
-        <div className="khqr-amount-khr">≈ {toRiel(amount)}</div>
-        <div className="khqr-qr-frame">
-          <div className="khqr-scan-laser" />
-          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="200" height="200" fill="#fff" />
-            <rect x="15" y="15" width="45" height="45" rx="6" fill="#1c1d18" />
-            <rect x="23" y="23" width="29" height="29" rx="3" fill="#fff" />
-            <rect x="30" y="30" width="15" height="15" rx="2" fill="#e1251b" />
-            <rect x="140" y="15" width="45" height="45" rx="6" fill="#1c1d18" />
-            <rect x="148" y="23" width="29" height="29" rx="3" fill="#fff" />
-            <rect x="155" y="30" width="15" height="15" rx="2" fill="#e1251b" />
-            <rect x="15" y="140" width="45" height="45" rx="6" fill="#1c1d18" />
-            <rect x="23" y="148" width="29" height="29" rx="3" fill="#fff" />
-            <rect x="30" y="155" width="15" height="15" rx="2" fill="#e1251b" />
-            <g fill="#1c1d18">
-              <rect x="70" y="20" width="8" height="8" /><rect x="85" y="20" width="8" height="8" /><rect x="100" y="20" width="8" height="8" /><rect x="115" y="20" width="8" height="8" />
-              <rect x="70" y="35" width="8" height="8" /><rect x="95" y="35" width="8" height="8" /><rect x="110" y="35" width="8" height="8" /><rect x="125" y="35" width="8" height="8" />
-              <rect x="75" y="50" width="8" height="8" /><rect x="90" y="50" width="8" height="8" /><rect x="120" y="50" width="8" height="8" />
-              <rect x="20" y="70" width="8" height="8" /><rect x="35" y="70" width="8" height="8" /><rect x="50" y="70" width="8" height="8" /><rect x="65" y="70" width="8" height="8" /><rect x="130" y="70" width="8" height="8" /><rect x="145" y="70" width="8" height="8" /><rect x="160" y="70" width="8" height="8" /><rect x="175" y="70" width="8" height="8" />
-              <rect x="20" y="85" width="8" height="8" /><rect x="40" y="85" width="8" height="8" /><rect x="60" y="85" width="8" height="8" /><rect x="135" y="85" width="8" height="8" /><rect x="155" y="85" width="8" height="8" /><rect x="170" y="85" width="8" height="8" />
-              <rect x="25" y="100" width="8" height="8" /><rect x="45" y="100" width="8" height="8" /><rect x="130" y="100" width="8" height="8" /><rect x="150" y="100" width="8" height="8" /><rect x="165" y="100" width="8" height="8" />
-              <rect x="20" y="115" width="8" height="8" /><rect x="55" y="115" width="8" height="8" /><rect x="140" y="115" width="8" height="8" /><rect x="160" y="115" width="8" height="8" />
-              <rect x="70" y="140" width="8" height="8" /><rect x="85" y="140" width="8" height="8" /><rect x="105" y="140" width="8" height="8" /><rect x="120" y="140" width="8" height="8" />
-              <rect x="75" y="155" width="8" height="8" /><rect x="95" y="155" width="8" height="8" /><rect x="115" y="155" width="8" height="8" /><rect x="140" y="155" width="8" height="8" /><rect x="165" y="155" width="8" height="8" />
-              <rect x="70" y="170" width="8" height="8" /><rect x="90" y="170" width="8" height="8" /><rect x="110" y="170" width="8" height="8" /><rect x="130" y="170" width="8" height="8" /><rect x="150" y="170" width="8" height="8" /><rect x="170" y="170" width="8" height="8" />
-            </g>
-            <circle cx="100" cy="100" r="18" fill="#fff" stroke="#e1251b" strokeWidth="2.5" />
-            <rect x="91" y="93" width="18" height="14" rx="2" fill="#e1251b" />
-            <text x="100" y="103" fill="#fff" fontSize="6.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">KHQR</text>
-          </svg>
+  const KhqrCard = ({ amount, orderId }) => {
+    const activeOrderId = orderId || lastOrder?.orderNumber || '';
+    const session = khqrSession && khqrSession.orderNumber === activeOrderId ? khqrSession : null;
+    const mins = khqrSecondsLeft != null ? String(Math.floor(khqrSecondsLeft / 60)).padStart(2, '0') : '';
+    const secs = khqrSecondsLeft != null ? String(khqrSecondsLeft % 60).padStart(2, '0') : '';
+    const isExpired = khqrSecondsLeft === 0 && Boolean(session?.expiresAt);
+
+    return (
+      <div className="khqr-card">
+        <div className="khqr-card-header">
+          <span>KHQR</span>
+          <span>Bakong 🇰🇭</span>
         </div>
-        <p className="khqr-note">
-          {lang === 'km' ? 'ស្កេនទូទាត់ជាមួយ ' : 'Scan and pay using '}
-          <strong>{method === 'ABA' ? 'ABA Mobile' : method === 'ACLEDA' ? 'ACLEDA Mobile' : (lang === 'km' ? 'ABA, ACLEDA ឬ App ធនាគារណាមួយ' : 'ABA, ACLEDA or any banking app')}</strong><br />
-          <small style={{ color: 'var(--text-muted)' }}>Ref: {orderId || 'LOCALBRAND-KH'}</small>
-        </p>
-        <div className="khqr-actions">
-          <button type="button" className="khqr-btn khqr-btn-primary" onClick={() => setNotice(lang === 'km' ? 'បានរក្សាទុក QR Code' : 'Saved QR Code')}>{t.saveQr}</button>
-          <button type="button" className="khqr-btn khqr-btn-outline" onClick={() => setNotice(method === 'ACLEDA' ? 'ACLEDA: 012 345 678 (LOCALBRAND CO.)' : 'ABA: 001 888 999 (LOCALBRAND SHOP)')}>{t.copyAccount}</button>
+        <div className="khqr-card-body">
+          <div className="khqr-merchant">{session?.merchantName || khqrPublicStatus.merchantName || 'LOCALBRAND OFFICIAL'}</div>
+          <div className="khqr-amount-usd">
+            {session?.amountFormatted || money(amount)}
+          </div>
+          <div className="khqr-amount-khr">
+            {session?.currency === 'KHR' ? `≈ ${money(amount)}` : `≈ ${toRiel(amount)}`}
+          </div>
+
+          {session?.configured && !isExpired && (
+            <div className="khqr-currency-switch" role="group" aria-label="Switch KHQR currency">
+              {['USD', 'KHR'].map((cur) => (
+                <button
+                  type="button"
+                  key={cur}
+                  className={session.currency === cur ? 'is-active' : ''}
+                  disabled={khqrLoading}
+                  onClick={() => requestOrderKhqr(activeOrderId, { currency: cur, regenerate: true })}
+                >
+                  {cur === 'USD' ? '$ USD' : '៛ KHR'}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!backendStatus.dbConnected ? (
+            <div className="khqr-status-box is-warn">
+              {lang === 'km'
+                ? 'សូមបើក Backend & MongoDB Atlas ដើម្បីបង្កើតកូដស្កេន Bakong KHQR ពិតប្រាកដ។'
+                : 'Start Backend & MongoDB Atlas to generate real Bakong KHQR codes.'}
+            </div>
+          ) : khqrLoading || !session ? (
+            <div className="khqr-qr-frame is-loading">
+              <span>{lang === 'km' ? 'កំពុងបង្កើត KHQR...' : 'Generating KHQR...'}</span>
+            </div>
+          ) : !session.configured ? (
+            <div className="khqr-status-box is-warn">
+              <strong>{lang === 'km' ? 'មិនទាន់បានដាក់ Bakong Account ID ទេ' : 'Bakong Account ID Not Configured'}</strong>
+              <p>
+                {lang === 'km'
+                  ? 'ម្ចាស់ហាងត្រូវបញ្ចូល Bakong ID (ឧ. name@aba ឬ @aclb) ក្នុង Admin → ការកំណត់ ជាមុនសិន។'
+                  : 'Admin must enter a Bakong Account ID in Admin → Settings first.'}
+              </p>
+            </div>
+          ) : isExpired ? (
+            <div className="khqr-status-box is-warn">
+              <strong>{lang === 'km' ? 'QR Code ផុតកំណត់ហើយ' : 'KHQR Expired'}</strong>
+              <p>{lang === 'km' ? 'សូមចុចប៊ូតុងខាងក្រោមដើម្បីបង្កើត QR ថ្មី។' : 'Click below to generate a fresh dynamic KHQR.'}</p>
+              <button
+                type="button"
+                className="khqr-btn khqr-btn-primary"
+                style={{ marginTop: '10px' }}
+                onClick={() => requestOrderKhqr(activeOrderId, { regenerate: true })}
+              >
+                ↻ {lang === 'km' ? 'បង្កើត QR ថ្មី' : 'Regenerate QR'}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="khqr-qr-frame">
+                <div className="khqr-scan-laser" />
+                <img src={session.qrDataUrl} alt={`Bakong KHQR for #${activeOrderId}`} className="khqr-qr-img" />
+              </div>
+
+              {khqrSecondsLeft != null && (
+                <div className="khqr-timer-pill">
+                  <span>⏳ {lang === 'km' ? 'ផុតកំណត់ក្នុង' : 'Expires in'} <strong>{mins}:{secs}</strong></span>
+                </div>
+              )}
+
+              {session.autoVerifyEnabled && !khqrTokenError && (
+                <div className="khqr-live-checking">
+                  <i />
+                  <span>{lang === 'km' ? 'កំពុងរង់ចាំស្កេន · ផ្ទៀងផ្ទាត់ផ្ទាល់ដោយស្វ័យប្រវត្តិ (Real-time)...' : 'Listening for Bakong payment in real-time...'}</span>
+                </div>
+              )}
+            </>
+          )}
+
+          <p className="khqr-note">
+            {lang === 'km' ? 'ស្កេនទូទាត់ជាមួយ ' : 'Scan with '}
+            <strong>{lang === 'km' ? 'Bakong, ABA, ACLEDA, Wing ឬ App ធនាគារ' : 'Bakong, ABA, ACLEDA, Wing or any KHQR app'}</strong><br />
+            <small style={{ color: 'var(--text-muted)' }}>
+              {session?.bakongAccountId ? `${session.bakongAccountId} · ` : ''}Ref: #{activeOrderId}
+            </small>
+          </p>
+
+          {session?.configured && !isExpired && (
+            <div className="khqr-actions">
+              <button
+                type="button"
+                className="khqr-btn khqr-btn-primary"
+                onClick={() => handleDownloadKhqr(session.qrDataUrl, activeOrderId)}
+              >
+                {t.saveQr}
+              </button>
+              {session.autoVerifyEnabled && !khqrTokenError && (
+                <button
+                  type="button"
+                  className="khqr-btn khqr-btn-verify"
+                  disabled={khqrChecking}
+                  onClick={() => verifyKhqrNow(activeOrderId)}
+                >
+                  {khqrChecking ? '...' : (lang === 'km' ? 'ពិនិត្យការទូទាត់' : 'Verify Paid')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="khqr-btn khqr-btn-outline"
+                onClick={() => copyTextToClipboard(session.bakongAccountId || session.qrString, `${session.bakongAccountId} copied!`)}
+              >
+                {lang === 'km' ? 'ចម្លងគណនី' : 'Copy ID'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const Header = () => (
     <>
@@ -1345,40 +1811,50 @@ function App() {
     </>
   );
 
-  const ProductCard = ({ product }) => (
-    <article className="product-card">
-      <div className="product-image-wrap">
-        <button className="product-image-button" onClick={() => showProduct(product)} aria-label={`View ${product.name}`}>
-          <img src={product.image} alt={product.name} loading="lazy" />
+  const ProductCard = ({ product }) => {
+    const outOfStock = Number(product.stock ?? 0) <= 0;
+    return (
+      <article className="product-card">
+        <div className="product-image-wrap">
+          <button className="product-image-button" onClick={() => showProduct(product)} aria-label={`View ${product.name}`}>
+            <img src={product.image} alt={product.name} loading="lazy" />
+          </button>
+          <span className={`product-tag ${outOfStock ? 'out-tag' : product.tag === 'Sale' ? 'sale-tag' : ''}`}>
+            {outOfStock
+              ? (lang === 'km' ? 'អស់ស្តុក' : 'Out of Stock')
+              : (lang === 'km' ? (product.tagKm || product.tag) : product.tag)}
+          </span>
+          <button
+            className={`product-heart ${wishlist.includes(product.id) ? 'is-saved' : ''}`}
+            aria-label={wishlist.includes(product.id) ? 'Remove from wishlist' : 'Add to wishlist'}
+            onClick={() => toggleWishlist(product)}
+          >
+            <Icon name="heart" />
+          </button>
+          <button
+            className="quick-add"
+            disabled={outOfStock}
+            onClick={() => addToCart(product)}
+          >
+            {outOfStock ? (lang === 'km' ? 'អស់ស្តុក' : 'Out of Stock') : t.quickAdd}
+            <span>{outOfStock ? '×' : '+'}</span>
+          </button>
+        </div>
+        <button className="product-info" onClick={() => showProduct(product)}>
+          <span className="product-category">
+            {lang === 'km' ? (product.categoryKm || product.category) : product.category}
+            <span>·</span>
+            {lang === 'km' ? (product.colorKm || product.color) : product.color}
+          </span>
+          <span className="product-name">{lang === 'km' ? (product.nameKm || product.name) : product.name}</span>
+          <span className="product-price">
+            {money(product.price)} <small className="riel-sub">({toRiel(product.price)})</small>
+            {product.oldPrice && <del>{money(product.oldPrice)}</del>}
+          </span>
         </button>
-        <span className={`product-tag ${product.tag === 'Sale' ? 'sale-tag' : ''}`}>
-          {lang === 'km' ? (product.tagKm || product.tag) : product.tag}
-        </span>
-        <button
-          className={`product-heart ${wishlist.includes(product.id) ? 'is-saved' : ''}`}
-          aria-label={wishlist.includes(product.id) ? 'Remove from wishlist' : 'Add to wishlist'}
-          onClick={() => toggleWishlist(product)}
-        >
-          <Icon name="heart" />
-        </button>
-        <button className="quick-add" onClick={() => addToCart(product)}>
-          {t.quickAdd} <span>+</span>
-        </button>
-      </div>
-      <button className="product-info" onClick={() => showProduct(product)}>
-        <span className="product-category">
-          {lang === 'km' ? (product.categoryKm || product.category) : product.category}
-          <span>·</span>
-          {lang === 'km' ? (product.colorKm || product.color) : product.color}
-        </span>
-        <span className="product-name">{lang === 'km' ? (product.nameKm || product.name) : product.name}</span>
-        <span className="product-price">
-          {money(product.price)} <small className="riel-sub">({toRiel(product.price)})</small>
-          {product.oldPrice && <del>{money(product.oldPrice)}</del>}
-        </span>
-      </button>
-    </article>
-  );
+      </article>
+    );
+  };
 
   const ProductGrid = ({ items }) => items.length
     ? (
@@ -1677,28 +2153,32 @@ function App() {
       ) : (
         <div className="checkout-layout">
           <div className="cart-items">
-            {cart.map((item) => (
-              <article className="cart-item" key={item.id}>
-                <button className="cart-image" onClick={() => setSelectedProduct(item)}>
-                  <img src={item.image} alt={item.name} />
-                </button>
-                <div className="cart-item-copy">
-                  <p className="product-category">
-                    {lang === 'km' ? (item.categoryKm || item.category) : item.category} · {lang === 'km' ? (item.colorKm || item.color) : item.color}{item.selectedSize ? ` · Size ${item.selectedSize}` : ''}
-                  </p>
-                  <h3>{lang === 'km' ? (item.nameKm || item.name) : item.name}</h3>
-                  <p>{money(item.price)} <small className="riel-sub">({toRiel(item.price)})</small></p>
-                  <div className="quantity-control">
-                    <button aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, -1)}><Icon name="minus" size={14} /></button>
-                    <span>{item.quantity}</span>
-                    <button aria-label="Increase quantity" onClick={() => updateQuantity(item.id, 1)}><Icon name="plus" size={14} /></button>
+            {cart.map((item) => {
+              const liveProduct = products.find((p) => p.id === item.id) || item;
+              const maxStock = Math.max(0, Number(liveProduct?.stock ?? item.stock ?? 0));
+              return (
+                <article className="cart-item" key={item.id}>
+                  <button className="cart-image" onClick={() => setSelectedProduct(liveProduct)}>
+                    <img src={item.image} alt={item.name} />
+                  </button>
+                  <div className="cart-item-copy">
+                    <p className="product-category">
+                      {lang === 'km' ? (item.categoryKm || item.category) : item.category} · {lang === 'km' ? (item.colorKm || item.color) : item.color}{item.selectedSize ? ` · Size ${item.selectedSize}` : ''}
+                    </p>
+                    <h3>{lang === 'km' ? (item.nameKm || item.name) : item.name}</h3>
+                    <p>{money(item.price)} <small className="riel-sub">({toRiel(item.price)})</small></p>
+                    <div className="quantity-control">
+                      <button aria-label="Decrease quantity" onClick={() => updateQuantity(item.id, -1)}><Icon name="minus" size={14} /></button>
+                      <span>{item.quantity}</span>
+                      <button aria-label="Increase quantity" disabled={item.quantity >= maxStock} onClick={() => updateQuantity(item.id, 1)}><Icon name="plus" size={14} /></button>
+                    </div>
                   </div>
-                </div>
-                <button className="remove-item" onClick={() => setCart((current) => current.filter((product) => product.id !== item.id))}>
-                  {t.delete}
-                </button>
-              </article>
-            ))}
+                  <button className="remove-item" onClick={() => setCart((current) => current.filter((product) => product.id !== item.id))}>
+                    {t.delete}
+                  </button>
+                </article>
+              );
+            })}
           </div>
 
           <aside className="order-summary">
@@ -1719,7 +2199,13 @@ function App() {
             </div>
             <div className="summary-row">
               <span>{t.shipping}</span>
-              <span>{(subtotal - discount) >= 50 ? (lang === 'km' ? 'ឥតគិតថ្លៃ (Free)' : 'Free (over $50)') : 'VET / J&T Express ($1.50 - $2.50)'}</span>
+              <span className={isPhnomPenh || (subtotal - discount) >= 50 ? 'discount-note' : ''}>
+                {isPhnomPenh
+                  ? (lang === 'km' ? 'ឥតគិតថ្លៃ (ភ្នំពេញ)' : 'Free Delivery (Phnom Penh)')
+                  : (subtotal - discount) >= 50
+                    ? (lang === 'km' ? 'ឥតគិតថ្លៃ (Free $50+)' : 'Free (over $50)')
+                    : (lang === 'km' ? 'ភ្នំពេញ Free · ខេត្ត $2.00–$2.50' : 'Phnom Penh Free · Provinces $2.00–$2.50')}
+              </span>
             </div>
             <div className="summary-total">
               <span>{t.total}</span>
@@ -1731,11 +2217,14 @@ function App() {
               </div>
             </div>
             <button className="button button-dark full-button" onClick={startCheckout}>
-              {t.checkout} <Icon name="arrow" size={16} />
+              {isCustomerAuthenticated
+                ? t.checkout
+                : (lang === 'km' ? 'ចូលគណនីដើម្បីទិញ (Sign in to Checkout)' : 'Sign in to Checkout')}
+              <Icon name="arrow" size={16} />
             </button>
             <div className="secure-note">
-              🚚 <strong>{lang === 'km' ? 'សេវាដឹកជញ្ជូន 25 ខេត្ត/ក្រុង៖' : 'Courier delivery:'}</strong> VET Express & J&T Express<br />
-              💳 <strong>{lang === 'km' ? 'ទូទាត់ប្រាក់៖' : 'Payments:'}</strong> KHQR, ABA Mobile, ACLEDA Mobile, COD
+              🚚 <strong>{lang === 'km' ? 'សេវាដឹកជញ្ជូន៖' : 'Delivery:'}</strong> {lang === 'km' ? 'ភ្នំពេញ Free Delivery · 25 ខេត្ត VET & J&T' : 'Free in Phnom Penh · VET & J&T Nationwide'}<br />
+              💳 <strong>{lang === 'km' ? 'ទូទាត់ប្រាក់៖' : 'Payments:'}</strong> Bakong KHQR & COD
             </div>
           </aside>
         </div>
@@ -1743,178 +2232,253 @@ function App() {
     </main>
   );
 
-  const CheckoutPage = () => (
-    <main className="page-container checkout-page">
-      <p className="eyebrow">{t.checkoutTitle}</p>
-      <h1>{t.checkout}<span>.</span></h1>
-      <div className="checkout-layout">
-        <form className="checkout-form" onSubmit={placeOrder}>
-          <div className="checkout-form-section">
-            <p className="eyebrow">{t.shippingDetails}</p>
-            <h2>{t.recipientAddress}</h2>
-            <div className="form-grid">
-              <label>
-                {t.nameLabel}
-                <input required autoComplete="name" placeholder={lang === 'km' ? 'ឧ. ចាន់ សុខា' : 'e.g. Sokha Chan'} value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
-              </label>
-              <label>
-                {t.phoneLabel}
-                <input required type="tel" autoComplete="tel" placeholder="012 345 678" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
-              </label>
-              <label className="form-span">
-                {t.provinceLabel}
-                <select required value={selectedProvince} onChange={(e) => setSelectedProvince(e.target.value)}>
-                  {cambodiaProvinces.map((prov) => (
-                    <option key={prov} value={prov}>{prov}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {t.districtLabel}
-                <input required placeholder={lang === 'km' ? 'ឧ. ខណ្ឌទួលគោក / សង្កាត់បឹងកក់២' : 'e.g. Toul Kork / Boeng Kak 2'} value={customerDistrict} onChange={(e) => setCustomerDistrict(e.target.value)} />
-              </label>
-              <label>
-                {t.addressLabel}
-                <input required placeholder={lang === 'km' ? 'ឧ. ផ្ទះលេខ 12 ផ្លូវ 289' : 'e.g. #12, St. 289'} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
-              </label>
-              <label className="form-span">
-                {t.noteLabel}
-                <input placeholder={lang === 'km' ? 'ឧ. ហៅទូរស័ព្ទមុនមកដល់ ឬផ្ញើទុកនៅសាខា VET Express' : 'e.g. Call before delivery'} value={customerNote} onChange={(e) => setCustomerNote(e.target.value)} />
-              </label>
+  const CheckoutPage = () => {
+    if (!isCustomerAuthenticated) {
+      return (
+        <main className="page-container checkout-page">
+          <div className="empty-state checkout-auth-gate">
+            <span className="empty-icon"><Icon name="user" size={28} /></span>
+            <p className="eyebrow">{lang === 'km' ? 'តម្រូវឲ្យចូលគណនី' : 'ACCOUNT REQUIRED'}</p>
+            <h1>{lang === 'km' ? 'សូមចូលគណនីជាមុនសិន' : 'Sign in to continue'}<span>.</span></h1>
+            <p>
+              {lang === 'km'
+                ? 'ដើម្បីសុវត្ថិភាព និងរក្សាទុកប្រវត្តិការកុម្ម៉ង់ សូមចូលគណនី ឬបង្កើតគណនីថ្មីមុនពេលបន្ត Checkout។'
+                : 'Sign in or create an account before placing an order — just like ZANDO & TEN11.'}
+            </p>
+            <div className="account-actions" style={{ justifyContent: 'center' }}>
+              <button
+                type="button"
+                className="button button-dark"
+                onClick={() => { setRedirectAfterAuth('checkout'); setAuthMode('Login'); go('auth'); }}
+              >
+                {lang === 'km' ? 'ចូលគណនី (Sign In)' : 'Sign In'} <Icon name="arrow" size={16} />
+              </button>
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => { setRedirectAfterAuth('checkout'); setAuthMode('Register'); go('auth'); }}
+              >
+                {lang === 'km' ? 'បង្កើតគណនីថ្មី (Register)' : 'Create Account'}
+              </button>
             </div>
           </div>
+        </main>
+      );
+    }
 
-          <div className="checkout-form-section">
-            <p className="eyebrow">{t.carrierSection}</p>
-            <h2>{t.carrierTitle}</h2>
-            <label className={`method-card ${shippingCarrier === 'VET' ? 'is-selected' : ''}`}>
-              <input type="radio" name="shippingCarrier" checked={shippingCarrier === 'VET'} onChange={() => setShippingCarrier('VET')} />
-              <div className="method-info">
-                <div className="method-title-row">
-                  <span className="badge-carrier badge-vet">VET Express</span>
-                  <strong>{t.vetTitle}</strong>
-                </div>
-                <small>{t.vetDesc}</small>
-              </div>
-              <span className="method-price">{shippingFee === 0 && shippingCarrier === 'VET' ? 'Free' : (isPhnomPenh ? '$1.50' : '$2.00')}</span>
-            </label>
-            <label className={`method-card ${shippingCarrier === 'JND' ? 'is-selected' : ''}`}>
-              <input type="radio" name="shippingCarrier" checked={shippingCarrier === 'JND'} onChange={() => setShippingCarrier('JND')} />
-              <div className="method-info">
-                <div className="method-title-row">
-                  <span className="badge-carrier badge-jnt">J&T Express</span>
-                  <strong>{t.jntTitle}</strong>
-                </div>
-                <small>{t.jntDesc}</small>
-              </div>
-              <span className="method-price">{shippingFee === 0 && shippingCarrier === 'JND' ? 'Free' : (isPhnomPenh ? '$1.75' : '$2.50')}</span>
-            </label>
-          </div>
-
-          <div className="checkout-form-section">
-            <p className="eyebrow">{t.paymentSection}</p>
-            <h2>{t.paymentTitle}</h2>
-            <label className={`method-card ${paymentMethod === 'KHQR' ? 'is-selected' : ''}`}>
-              <input type="radio" name="payment" checked={paymentMethod === 'KHQR'} onChange={() => setPaymentMethod('KHQR')} />
-              <div className="method-info">
-                <div className="method-title-row">
-                  <span className="badge-carrier badge-khqr">KHQR</span>
-                  <strong>{t.khqrTitle}</strong>
-                </div>
-                <small>{t.khqrDesc}</small>
-              </div>
-            </label>
-            <label className={`method-card ${paymentMethod === 'ABA' ? 'is-selected' : ''}`}>
-              <input type="radio" name="payment" checked={paymentMethod === 'ABA'} onChange={() => setPaymentMethod('ABA')} />
-              <div className="method-info">
-                <div className="method-title-row">
-                  <span className="badge-carrier badge-aba">ABA Mobile</span>
-                  <strong>{t.abaTitle}</strong>
-                </div>
-                <small>{t.abaDesc}</small>
-              </div>
-            </label>
-            <label className={`method-card ${paymentMethod === 'ACLEDA' ? 'is-selected' : ''}`}>
-              <input type="radio" name="payment" checked={paymentMethod === 'ACLEDA'} onChange={() => setPaymentMethod('ACLEDA')} />
-              <div className="method-info">
-                <div className="method-title-row">
-                  <span className="badge-carrier badge-acleda">ACLEDA</span>
-                  <strong>{t.acledaTitle}</strong>
-                </div>
-                <small>{t.acledaDesc}</small>
-              </div>
-            </label>
-            <label className={`method-card ${paymentMethod === 'COD' ? 'is-selected' : ''}`}>
-              <input type="radio" name="payment" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} />
-              <div className="method-info">
-                <div className="method-title-row">
-                  <span className="badge-carrier badge-cod">COD</span>
-                  <strong>{t.codTitle}</strong>
-                </div>
-                <small>{t.codDesc}</small>
-              </div>
-            </label>
-
-            {paymentMethod !== 'COD' && (
-              <div style={{ marginTop: '16px' }}>
-                <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '8px 0 12px' }}>
-                  ✳ {lang === 'km' ? 'លោកអ្នកអាចស្កេន KHQR ខាងក្រោម ឬលើផ្ទាំងបញ្ជាក់ការបញ្ជាទិញ៖' : 'Scan the QR code below or on the order confirmation screen:'}
-                </p>
-                {KhqrCard({ amount: grandTotal, orderId: 'ORDER-PENDING', method: paymentMethod })}
-              </div>
-            )}
-          </div>
-
-          <button className="button button-dark full-button" type="submit" disabled={submittingOrder}>
-            {submittingOrder ? (lang === 'km' ? 'កំពុងបញ្ជូន...' : 'Processing...') : `${t.confirmOrder} · ${money(grandTotal)}`}
-            <Icon name="arrow" size={16} />
+    return (
+      <main className="page-container checkout-page">
+        <div className="checkout-top-bar">
+          <button type="button" className="checkout-back-link" onClick={() => go('cart')}>
+            ← {t.bag}
           </button>
-        </form>
+          <div className="checkout-stepper" aria-label="Checkout progress">
+            <span className="is-done"><i>✓</i> {t.bag}</span>
+            <span className="step-sep" />
+            <span className="is-active"><i>2</i> {t.checkoutTitle}</span>
+            <span className="step-sep" />
+            <span><i>3</i> {lang === 'km' ? 'បង់ប្រាក់' : 'Payment'}</span>
+          </div>
+        </div>
 
-        <aside className="order-summary">
-          <h2>{lang === 'km' ? `ទំនិញក្នុងកន្ត្រក (${cartCount})` : `Cart Items (${cartCount})`}</h2>
-          {cart.map((item) => (
-            <div className="summary-product" key={item.id}>
-              <img src={item.image} alt="" />
-              <div>
-                <strong>{lang === 'km' ? (item.nameKm || item.name) : item.name}</strong>
-                <small>Qty {item.quantity} · {lang === 'km' ? (item.colorKm || item.color) : item.color}</small>
+        <div className="checkout-header">
+          <div>
+            <p className="eyebrow">{t.checkoutTitle}</p>
+            <h1>{t.checkoutTitle}<span>.</span></h1>
+          </div>
+          <p className="checkout-header-sub">
+            {isPhnomPenh
+              ? (lang === 'km' ? '🎉 ដឹកជញ្ជូនឥតគិតថ្លៃ (Free Delivery) ក្នុងរាជធានីភ្នំពេញ' : '🎉 Free Delivery unlocked for Phnom Penh')
+              : (lang === 'km' ? 'ដឹកជញ្ជូនរហ័សទូទាំង 25 ខេត្ត/ក្រុង' : 'Fast nationwide courier delivery')}
+          </p>
+        </div>
+
+        <div className="checkout-layout">
+          <form className="checkout-form" onSubmit={placeOrder}>
+            <div className="checkout-form-section checkout-card">
+              <p className="eyebrow">{t.shippingDetails}</p>
+              <h2>{t.recipientAddress}</h2>
+              <div className="form-grid">
+                <label>
+                  {t.nameLabel}
+                  <input required autoComplete="name" placeholder={lang === 'km' ? 'ឧ. ចាន់ សុខា' : 'e.g. Sokha Chan'} value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
+                </label>
+                <label>
+                  {t.phoneLabel}
+                  <input required type="tel" autoComplete="tel" placeholder="012 345 678" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                </label>
+                <label className="form-span">
+                  {t.provinceLabel}
+                  <select required value={selectedProvince} onChange={(e) => setSelectedProvince(e.target.value)}>
+                    {cambodiaProvinces.map((prov) => (
+                      <option key={prov} value={prov}>{prov}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t.districtLabel}
+                  <input required placeholder={lang === 'km' ? 'ឧ. ខណ្ឌទួលគោក / សង្កាត់បឹងកក់២' : 'e.g. Toul Kork / Boeng Kak 2'} value={customerDistrict} onChange={(e) => setCustomerDistrict(e.target.value)} />
+                </label>
+                <label>
+                  {t.addressLabel}
+                  <input required placeholder={lang === 'km' ? 'ឧ. ផ្ទះលេខ 12 ផ្លូវ 289' : 'e.g. #12, St. 289'} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} />
+                </label>
+                <label className="form-span">
+                  {t.noteLabel}
+                  <input placeholder={lang === 'km' ? 'ឧ. ហៅទូរស័ព្ទមុនមកដល់ ឬផ្ញើទុកនៅសាខា VET Express' : 'e.g. Call before delivery'} value={customerNote} onChange={(e) => setCustomerNote(e.target.value)} />
+                </label>
               </div>
-              <span>{money(item.price * item.quantity)}</span>
             </div>
-          ))}
-          <div className="summary-row">
-            <span>{t.subtotal}</span>
-            <span>{money(subtotal)}</span>
-          </div>
-          {couponApplied && (
-            <div className="summary-row discount-note">
-              <span>{t.discount}</span>
-              <span>−{money(discount)}</span>
-            </div>
-          )}
-          <div className="summary-row">
-            <span>{t.shipping} ({shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'})</span>
-            <span>{shippingFee === 0 ? 'Free' : money(shippingFee)}</span>
-          </div>
-          <div className="summary-total">
-            <span>{t.total}</span>
-            <div>
-              <strong>{money(grandTotal)}</strong>
-              <div style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
-                ≈ {toRiel(grandTotal)}
+
+            <div className="checkout-form-section checkout-card">
+              <p className="eyebrow">{t.carrierSection}</p>
+              <h2>{t.carrierTitle}</h2>
+              <div className="method-grid">
+                <label className={`method-card ${shippingCarrier === 'VET' ? 'is-selected' : ''}`}>
+                  <input type="radio" name="shippingCarrier" checked={shippingCarrier === 'VET'} onChange={() => setShippingCarrier('VET')} />
+                  <div className="method-info">
+                    <div className="method-title-row">
+                      <span className="badge-carrier badge-vet">VET Express</span>
+                      <span className="method-price">
+                        {isPhnomPenh
+                          ? (lang === 'km' ? 'Free (ភ្នំពេញ)' : 'Free')
+                          : (subtotal - discount >= 50 ? 'Free' : '$2.00')}
+                      </span>
+                    </div>
+                    <strong>{t.vetTitle}</strong>
+                    <small>{t.vetDesc}</small>
+                  </div>
+                </label>
+                <label className={`method-card ${shippingCarrier === 'JND' ? 'is-selected' : ''}`}>
+                  <input type="radio" name="shippingCarrier" checked={shippingCarrier === 'JND'} onChange={() => setShippingCarrier('JND')} />
+                  <div className="method-info">
+                    <div className="method-title-row">
+                      <span className="badge-carrier badge-jnt">J&T Express</span>
+                      <span className="method-price">
+                        {isPhnomPenh
+                          ? (lang === 'km' ? 'Free (ភ្នំពេញ)' : 'Free')
+                          : (subtotal - discount >= 50 ? 'Free' : '$2.50')}
+                      </span>
+                    </div>
+                    <strong>{t.jntTitle}</strong>
+                    <small>{t.jntDesc}</small>
+                  </div>
+                </label>
               </div>
             </div>
-          </div>
-          <div className="secure-note" style={{ textAlign: 'left', lineHeight: '1.6', marginTop: '18px' }}>
-            🚚 <strong>{t.carrierLabel}:</strong> {shippingCarrier === 'VET' ? 'VET Express (វីរៈប៊ុនថាំ)' : 'J&T Express (JND)'}<br />
-            💳 <strong>{t.paymentLabel}:</strong> {paymentMethod === 'KHQR' ? 'KHQR (Bakong)' : paymentMethod === 'ABA' ? 'ABA Mobile' : paymentMethod === 'ACLEDA' ? 'ACLEDA Mobile' : 'Cash on Delivery (COD)'}<br />
-            📍 <strong>{lang === 'km' ? 'ទីតាំង៖' : 'Province:'}</strong> {selectedProvince.split(' ')[0]}
-          </div>
-        </aside>
-      </div>
-    </main>
-  );
+
+            <div className="checkout-form-section checkout-card">
+              <p className="eyebrow">{t.paymentSection}</p>
+              <h2>{t.paymentTitle}</h2>
+              <div className="method-grid">
+                <label className={`method-card ${paymentMethod !== 'COD' ? 'is-selected' : ''}`}>
+                  <input type="radio" name="payment" checked={paymentMethod !== 'COD'} onChange={() => setPaymentMethod('KHQR')} />
+                  <div className="method-info">
+                    <div className="method-title-row">
+                      <span className="badge-carrier badge-khqr">KHQR</span>
+                    </div>
+                    <strong>{t.khqrTitle}</strong>
+                    <small>{t.khqrDesc}</small>
+                  </div>
+                </label>
+                <label className={`method-card ${paymentMethod === 'COD' ? 'is-selected' : ''}`}>
+                  <input type="radio" name="payment" checked={paymentMethod === 'COD'} onChange={() => setPaymentMethod('COD')} />
+                  <div className="method-info">
+                    <div className="method-title-row">
+                      <span className="badge-carrier badge-cod">COD</span>
+                    </div>
+                    <strong>{t.codTitle}</strong>
+                    <small>{t.codDesc}</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <button className="button button-dark full-button checkout-submit-btn" type="submit" disabled={submittingOrder}>
+              <span>
+                {submittingOrder ? (lang === 'km' ? 'កំពុងបញ្ជូន...' : 'Processing...') : `${t.confirmOrder} · ${money(grandTotal)}`}
+                <small style={{ display: 'block', fontSize: '11.5px', fontWeight: '500', opacity: 0.85 }}>
+                  ≈ {toRiel(grandTotal)}
+                </small>
+              </span>
+              <Icon name="arrow" size={18} />
+            </button>
+          </form>
+
+          <aside className="order-summary checkout-summary-sticky">
+            <div className="checkout-summary-head">
+              <h2>{t.orderSummary}</h2>
+              <button type="button" className="checkout-edit-bag" onClick={() => go('cart')}>
+                {lang === 'km' ? 'កែកន្ត្រក' : 'Edit'} ({cartCount})
+              </button>
+            </div>
+
+            <div className="summary-product-list">
+              {cart.map((item) => (
+                <div className="summary-product" key={item.id}>
+                  <div className="summary-product-thumb">
+                    <img src={item.image} alt={item.name} />
+                    <span className="summary-qty-badge">{item.quantity}</span>
+                  </div>
+                  <div className="summary-product-meta">
+                    <strong>{lang === 'km' ? (item.nameKm || item.name) : item.name}</strong>
+                    <small>
+                      {[lang === 'km' ? (item.colorKm || item.color) : item.color, item.selectedSize].filter(Boolean).join(' · ')}
+                    </small>
+                  </div>
+                  <span className="summary-product-price">{money(item.price * item.quantity)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="coupon-field" style={{ marginTop: '14px' }}>
+              <form onSubmit={applyCoupon}>
+                <input placeholder={t.couponCode} aria-label="Discount code" value={coupon} onChange={(event) => setCoupon(event.target.value)} />
+                <button type="submit">{t.apply}</button>
+              </form>
+              <small>{t.couponTip}</small>
+            </div>
+
+            <div className="summary-breakdown">
+              <div className="summary-row">
+                <span>{t.subtotal}</span>
+                <span>{money(subtotal)}</span>
+              </div>
+              {couponApplied && (
+                <div className="summary-row discount-note">
+                  <span>{t.discount}</span>
+                  <span>−{money(discount)}</span>
+                </div>
+              )}
+              <div className="summary-row">
+                <span>{t.shipping} ({shippingCarrier === 'VET' ? 'VET' : 'J&T'})</span>
+                <span className={shippingFee === 0 ? 'discount-note' : ''}>
+                  {shippingFee === 0
+                    ? (isPhnomPenh ? (lang === 'km' ? 'ឥតគិតថ្លៃ (ភ្នំពេញ)' : 'Free (Phnom Penh)') : (lang === 'km' ? 'ឥតគិតថ្លៃ (Free)' : 'Free'))
+                    : money(shippingFee)}
+                </span>
+              </div>
+            </div>
+
+            <div className="summary-total">
+              <span>{t.total}</span>
+              <div style={{ textAlign: 'right' }}>
+                <strong>{money(grandTotal)}</strong>
+                <div style={{ fontSize: '12.5px', color: 'var(--text-muted)', fontWeight: '600', marginTop: '2px' }}>
+                  ≈ {toRiel(grandTotal)}
+                </div>
+              </div>
+            </div>
+
+            <div className="checkout-trust-footer">
+              <span>🚚 {shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'} · {isPhnomPenh ? (lang === 'km' ? 'ដឹកជញ្ជូនហ្វ្រីក្នុងភ្នំពេញ' : 'Free Phnom Penh Delivery') : selectedProvince.split(' ')[0]}</span>
+              <span>🔒 {lang === 'km' ? 'ទូទាត់សុវត្ថិភាព · ផ្ទៀងផ្ទាត់ភ្លាមៗ' : 'Safe & Encrypted Checkout'}</span>
+            </div>
+          </aside>
+        </div>
+      </main>
+    );
+  };
 
   const WishlistPage = () => (
     <main className="page-container shop-page">
@@ -1942,7 +2506,8 @@ function App() {
       ['Wishlist', lang === 'km' ? 'បញ្ជីចង់បាន' : 'Wishlist'],
     ];
 
-    const displayedOrders = myOrders.length ? myOrders : (lastOrder ? [lastOrder] : []);
+    const displayedOrders = (myOrders.length ? myOrders : (lastOrder ? [lastOrder] : []))
+      .filter((ord) => ord.paymentMethod === 'COD' || ord.paymentStatus === 'Paid');
 
     return (
       <main className="page-container account-page">
@@ -1999,9 +2564,25 @@ function App() {
                             {ord.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'} · {ord.paymentMethod} · {money(ord.total)}
                           </small>
                         </div>
-                        <span className={`status-pill ${(ord.status || 'processing').toLowerCase()}`}>
-                          {ord.status || 'Processing'}
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          {ord.paymentMethod !== 'COD' && ord.paymentStatus !== 'Paid' && ord.status !== 'Cancelled' && backendStatus.dbConnected && (
+                            <button
+                              type="button"
+                              className="admin-view-btn"
+                              onClick={() => {
+                                setLastOrder(ord);
+                                setOrderNumber(ord.orderNumber);
+                                setKhqrSession(null);
+                                go('confirmation');
+                              }}
+                            >
+                              {lang === 'km' ? 'ស្កេន KHQR' : 'Pay KHQR'}
+                            </button>
+                          )}
+                          <span className={`status-pill ${(ord.paymentStatus === 'Paid' ? 'paid' : (ord.status || 'processing')).toLowerCase()}`}>
+                            {ord.paymentStatus === 'Paid' ? 'Paid' : (ord.status || 'Processing')}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -2077,6 +2658,11 @@ function App() {
         <p className="eyebrow">Localbrand Cambodia</p>
         <h1>{authMode}<span>.</span></h1>
         <p>{authMode === 'Login' ? (lang === 'km' ? 'រីករាយដែលបានជួបលោកអ្នកម្តងទៀត។' : 'Welcome back.') : (lang === 'km' ? 'បង្កើតគណនីថ្មីសម្រាប់ការទិញទំនិញ។' : 'Create an account for quick checkout.')}</p>
+        {redirectAfterAuth === 'checkout' && (
+          <div className="auth-checkout-note">
+            🔒 {lang === 'km' ? 'សូមចូលគណនី ឬបង្កើតគណនីជាមុនសិន ដើម្បីបន្ត Checkout ទិញទំនិញ។' : 'Please sign in or create an account to proceed with checkout.'}
+          </div>
+        )}
         <form onSubmit={handleAuthSubmit}>
           <label>
             {lang === 'km' ? 'អ៊ីមែល (Email)' : 'Email address'}
@@ -2107,67 +2693,285 @@ function App() {
     </main>
   );
 
-  const ConfirmationPage = () => (
-    <main className="confirmation-page">
-      <div className="confirmation-mark"><Icon name="check" size={34} /></div>
-      <p className="eyebrow">{t.orderConfirmed}</p>
-      <h1>{t.thankYouOrder}<span>!</span></h1>
-      <p className="confirmation-copy">
-        {lang === 'km'
-          ? `យើងខ្ញុំបានទទួលការកុម្ម៉ង់របស់អ្នករួចរាល់ហើយ និងកំពុងរៀបចំវេចខ្ចប់ផ្ញើជូនតាម ${lastOrder?.shippingCarrier === 'VET' ? 'VET Express (វីរៈប៊ុនថាំ)' : 'J&T Express (JND)'}។`
-          : `We have received your order and are preparing shipment via ${lastOrder?.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'}.`}
-      </p>
+  const ConfirmationPage = () => {
+    const activeCode = lastOrder?.orderNumber || orderNumber;
+    const isPaid = lastOrder?.paymentStatus === 'Paid';
+    const isCod = lastOrder?.paymentMethod === 'COD';
+    const isAwaitingPayment = !isCod && !isPaid;
+    const ordItems = lastOrder?.items || [];
+    const cleanThankYou = String(t.thankYouOrder || '').replace(/[!។.]+$/, '');
 
-      <div className="confirmation-number">
-        <span>{t.orderNumberLabel}</span>
-        <strong>{lastOrder?.orderNumber || orderNumber}</strong>
-      </div>
+    if (isAwaitingPayment) {
+      return (
+        <main className="page-container confirmation-page confirm-shell">
+          <div className="khqr-gateway-topbar">
+            <button type="button" className="checkout-back-link" onClick={handleCancelKhqrPayment}>
+              ← {lang === 'km' ? 'បោះបង់ & ត្រឡប់ទៅ Checkout' : 'Cancel & Back to Checkout'}
+            </button>
+            <div className="checkout-stepper" aria-label="Payment progress">
+              <span className="is-done"><i>✓</i> {t.bag}</span>
+              <span className="step-sep" />
+              <span className="is-done"><i>✓</i> {t.checkoutTitle}</span>
+              <span className="step-sep" />
+              <span className="is-active"><i>3</i> {lang === 'km' ? 'ស្កេនបង់ប្រាក់' : 'Scan to Pay'}</span>
+            </div>
+          </div>
 
-      <div className="order-details-card">
-        <div className="order-details-row">
-          <span>{t.carrierLabel}</span>
-          <span>{lastOrder?.shippingCarrier === 'VET' ? 'VET Express (វីរៈប៊ុនថាំ)' : 'J&T Express (JND)'}</span>
-        </div>
-        <div className="order-details-row">
-          <span>{t.paymentLabel}</span>
-          <span>{lastOrder?.paymentMethod === 'KHQR' ? 'KHQR (Bakong)' : lastOrder?.paymentMethod === 'ABA' ? 'ABA Mobile' : lastOrder?.paymentMethod === 'ACLEDA' ? 'ACLEDA Mobile' : 'Cash on Delivery (COD)'}</span>
-        </div>
-        <div className="order-details-row">
-          <span>{t.recipientLabel}</span>
-          <span>{lastOrder?.customerName} ({lastOrder?.customerPhone})</span>
-        </div>
-        <div className="order-details-row">
-          <span>{t.destinationLabel}</span>
-          <span>{lastOrder?.customerAddress}, {lastOrder?.customerDistrict}, {lastOrder?.selectedProvince}</span>
-        </div>
-        <div className="order-details-row">
-          <span>{t.total}</span>
-          <span style={{ color: 'var(--blue-primary)', fontSize: '16px' }}>{money(lastOrder?.total || 0)} ({toRiel(lastOrder?.total || 0)})</span>
-        </div>
-      </div>
+          <div className="confirm-grid khqr-gateway-grid">
+            <div className="confirm-receipt-col">
+              <section className="confirm-card">
+                <div className="confirm-card-head">
+                  <div>
+                    <p className="eyebrow" style={{ marginBottom: '4px' }}>
+                      {lang === 'km' ? 'ដំណាក់កាលទូទាត់ប្រាក់ · BAKONG KHQR' : 'PAYMENT CHECKOUT · BAKONG KHQR'}
+                    </p>
+                    <h2>{lang === 'km' ? 'សូមស្កេនទូទាត់ប្រាក់ដើម្បីបញ្ជាក់ការកុម្ម៉ង់' : 'Complete payment to confirm your order'}</h2>
+                  </div>
+                  <span className="status-pill pending">{lang === 'km' ? 'រង់ចាំបង់ប្រាក់' : 'Pending'}</span>
+                </div>
 
-      {lastOrder?.paymentMethod !== 'COD' ? (
-        <div style={{ maxWidth: '340px', width: '100%', margin: '14px auto' }}>
-          <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-            📱 {lang === 'km' ? 'សូមស្កេន KHQR ខាងក្រោមដើម្បីបញ្ចប់ការទូទាត់៖' : 'Please scan the KHQR code below to finish payment:'}
-          </p>
-          {KhqrCard({ amount: lastOrder?.total || 0, orderId: lastOrder?.orderNumber, method: lastOrder?.paymentMethod })}
-          <a href="https://t.me/localbrand_kh" target="_blank" rel="noreferrer" className="telegram-cta">
-            {t.sendTelegramSlip}
-          </a>
-        </div>
-      ) : (
-        <div className="secure-note" style={{ fontSize: '14px', marginTop: '16px', color: '#16a34a' }}>
-          {t.codNote}
-        </div>
-      )}
+                <div className="order-details-card">
+                  <div className="order-details-row">
+                    <span>{t.orderNumberLabel}</span>
+                    <span style={{ color: 'var(--blue-primary)' }}>#{activeCode}</span>
+                  </div>
+                  <div className="order-details-row">
+                    <span>{t.recipientLabel}</span>
+                    <span>{lastOrder?.customerName} · {lastOrder?.customerPhone}</span>
+                  </div>
+                  <div className="order-details-row">
+                    <span>{t.destinationLabel}</span>
+                    <span>{[lastOrder?.customerAddress, lastOrder?.customerDistrict, lastOrder?.selectedProvince].filter(Boolean).join(', ')}</span>
+                  </div>
+                  <div className="order-details-row">
+                    <span>{t.carrierLabel}</span>
+                    <span>{lastOrder?.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'}</span>
+                  </div>
+                </div>
+              </section>
 
-      <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', marginTop: '26px' }}>
-        <button className="button button-dark" onClick={() => go('account')}>{t.myOrders}</button>
-        <button className="text-link confirmation-continue" onClick={() => openShop()}>{t.continueShopping} <Icon name="arrow" size={16} /></button>
-      </div>
-    </main>
-  );
+              <section className="confirm-card">
+                <div className="confirm-card-head">
+                  <h2>{lang === 'km' ? 'សរុបទំនិញត្រូវបង់ប្រាក់' : 'Payment Summary'}</h2>
+                  <small>{ordItems.length} {lang === 'km' ? 'មុខ' : 'items'}</small>
+                </div>
+
+                {ordItems.length > 0 && (
+                  <div className="confirm-items-list">
+                    {ordItems.map((it, idx) => (
+                      <div className="confirm-item-row" key={`${it.productId ?? it.id ?? idx}`}>
+                        {it.image && <img src={it.image} alt={it.name} />}
+                        <div className="confirm-item-info">
+                          <strong>{lang === 'km' ? (it.nameKm || it.name) : it.name}</strong>
+                          <small>{[it.color, `Qty ${it.quantity}`].filter(Boolean).join(' · ')}</small>
+                        </div>
+                        <span>{money(Number(it.price || 0) * Number(it.quantity || 1))}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="confirm-totals">
+                  {lastOrder?.subtotal != null && (
+                    <div><span>{t.subtotal}</span><span>{money(lastOrder.subtotal)}</span></div>
+                  )}
+                  {Number(lastOrder?.discount) > 0 && (
+                    <div className="discount-note"><span>{t.discount}</span><span>−{money(lastOrder.discount)}</span></div>
+                  )}
+                  <div>
+                    <span>{t.shipping}</span>
+                    <span>{Number(lastOrder?.shippingFee || 0) === 0 ? (lang === 'km' ? 'ឥតគិតថ្លៃ (Free)' : 'Free') : money(lastOrder?.shippingFee)}</span>
+                  </div>
+                  <div className="is-grand">
+                    <span>{t.total}</span>
+                    <span>
+                      <strong>{money(lastOrder?.total || 0)}</strong>
+                      <small> ≈ {toRiel(lastOrder?.total || 0)}</small>
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside className="confirm-pay-col">
+              <div className="confirm-khqr-wrap">
+                {KhqrCard({ amount: lastOrder?.total || 0, orderId: activeCode })}
+                {(!khqrSession?.autoVerifyEnabled || khqrTokenError) && (
+                  <a href="https://t.me/localbrand_kh" target="_blank" rel="noreferrer" className="telegram-cta" style={{ width: '100%' }}>
+                    {t.sendTelegramSlip}
+                  </a>
+                )}
+              </div>
+            </aside>
+          </div>
+        </main>
+      );
+    }
+
+    return (
+      <main className="page-container confirmation-page confirm-shell">
+        <div className="confirm-banner">
+          <div className="confirm-banner-left">
+            <div className="confirmation-mark is-paid">
+              <Icon name="check" size={30} />
+            </div>
+            <div>
+              <p className="eyebrow">
+                {isPaid
+                  ? (lang === 'km' ? 'បានទូទាត់ប្រាក់រួចរាល់ · ORDER CONFIRMED' : 'PAYMENT SUCCESSFUL · ORDER CONFIRMED')
+                  : t.orderConfirmed}
+              </p>
+              <h1>
+                {isPaid
+                  ? (lang === 'km' ? 'បានទូទាត់ប្រាក់រួចរាល់' : 'Payment Successful')
+                  : cleanThankYou}
+                <span>.</span>
+              </h1>
+              <p className="confirmation-copy">
+                {lang === 'km'
+                  ? `អរគុណ! យើងខ្ញុំបានទទួល${isPaid ? 'ការទូទាត់តាម Bakong KHQR និង' : ''}ការកុម្ម៉ង់របស់អ្នករួចរាល់ហើយ កំពុងរៀបចំផ្ញើតាម ${lastOrder?.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'}។`
+                  : `Thank you! We received your ${isPaid ? 'Bakong KHQR payment and ' : ''}order and are preparing shipment via ${lastOrder?.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'}.`}
+              </p>
+            </div>
+          </div>
+
+          <div className="confirm-ref-box">
+            <span>{t.orderNumberLabel}</span>
+            <button
+              type="button"
+              className="confirm-ref-copy"
+              onClick={() => copyTextToClipboard(activeCode, `#${activeCode} copied`)}
+              title="Click to copy order number"
+            >
+              <strong>#{activeCode}</strong>
+              <Icon name="copy" size={15} />
+            </button>
+            <div className="confirm-ref-badges">
+              <span className={`status-pill ${isPaid ? 'paid' : 'processing'}`}>
+                {isPaid ? (lang === 'km' ? 'បានទូទាត់' : 'Paid') : 'COD'}
+              </span>
+              <span className={`status-pill ${String(lastOrder?.status || 'Processing').toLowerCase()}`}>
+                {lastOrder?.status || 'Processing'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="confirm-grid">
+          <div className="confirm-receipt-col">
+            <section className="confirm-card">
+              <div className="confirm-card-head">
+                <h2>{lang === 'km' ? 'ព័ត៌មានដឹកជញ្ជូន' : 'Delivery Details'}</h2>
+                <span className={`badge-carrier ${lastOrder?.shippingCarrier === 'VET' ? 'badge-vet' : 'badge-jnt'}`}>
+                  {lastOrder?.shippingCarrier === 'VET' ? 'VET Express' : 'J&T Express'}
+                </span>
+              </div>
+              <div className="order-details-card">
+                <div className="order-details-row">
+                  <span>{t.recipientLabel}</span>
+                  <span>{lastOrder?.customerName} · {lastOrder?.customerPhone}</span>
+                </div>
+                <div className="order-details-row">
+                  <span>{t.destinationLabel}</span>
+                  <span>{[lastOrder?.customerAddress, lastOrder?.customerDistrict, lastOrder?.selectedProvince].filter(Boolean).join(', ')}</span>
+                </div>
+                <div className="order-details-row">
+                  <span>{t.paymentLabel}</span>
+                  <span>{isPaid ? 'KHQR (Bakong)' : 'Cash on Delivery (COD)'}</span>
+                </div>
+                {lastOrder?.customerNote && (
+                  <div className="order-details-row">
+                    <span>{lang === 'km' ? 'កំណត់ចំណាំ' : 'Note'}</span>
+                    <span>{lastOrder.customerNote}</span>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <section className="confirm-card">
+              <div className="confirm-card-head">
+                <h2>{lang === 'km' ? 'បញ្ជីទំនិញ & វិក្កយបត្រ' : 'Items & Receipt'}</h2>
+                <small>{ordItems.length} {lang === 'km' ? 'មុខ' : 'items'}</small>
+              </div>
+
+              {ordItems.length > 0 && (
+                <div className="confirm-items-list">
+                  {ordItems.map((it, idx) => (
+                    <div className="confirm-item-row" key={`${it.productId ?? it.id ?? idx}`}>
+                      {it.image && <img src={it.image} alt={it.name} />}
+                      <div className="confirm-item-info">
+                        <strong>{lang === 'km' ? (it.nameKm || it.name) : it.name}</strong>
+                        <small>{[it.color, `Qty ${it.quantity}`].filter(Boolean).join(' · ')}</small>
+                      </div>
+                      <span>{money(Number(it.price || 0) * Number(it.quantity || 1))}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="confirm-totals">
+                {lastOrder?.subtotal != null && (
+                  <div><span>{t.subtotal}</span><span>{money(lastOrder.subtotal)}</span></div>
+                )}
+                {Number(lastOrder?.discount) > 0 && (
+                  <div className="discount-note"><span>{t.discount}</span><span>−{money(lastOrder.discount)}</span></div>
+                )}
+                {lastOrder?.shippingFee != null && (
+                  <div><span>{t.shipping}</span><span>{Number(lastOrder.shippingFee) === 0 ? 'Free' : money(lastOrder.shippingFee)}</span></div>
+                )}
+                <div className="is-grand">
+                  <span>{t.total}</span>
+                  <span>
+                    <strong>{money(lastOrder?.total || 0)}</strong>
+                    <small> ≈ {toRiel(lastOrder?.total || 0)}</small>
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <div className="confirm-actions">
+              <button type="button" className="button button-dark" onClick={() => { setAccountSection('My orders'); go('account'); }}>
+                {t.myOrders}
+              </button>
+              <button type="button" className="button button-outline" onClick={() => openShop()}>
+                {t.continueShopping} <Icon name="arrow" size={16} />
+              </button>
+            </div>
+          </div>
+
+          <aside className="confirm-pay-col">
+            {isPaid ? (
+              <div className="khqr-paid-card">
+                <div className="khqr-paid-icon"><Icon name="check" size={28} /></div>
+                <h3>{lang === 'km' ? 'បានទូទាត់ប្រាក់រួចរាល់!' : 'Payment Successful!'}</h3>
+                <p>
+                  {lang === 'km'
+                    ? `ទទួលបាន ${money(lastOrder.total)} (${toRiel(lastOrder.total)}) សម្រាប់ការកុម្ម៉ង់ #${activeCode}`
+                    : `Received ${money(lastOrder.total)} (${toRiel(lastOrder.total)}) for Order #${activeCode}`}
+                </p>
+                <div className="khqr-paid-meta">
+                  {lastOrder.payerAccountId && <span>From: <strong>{lastOrder.payerAccountId}</strong></span>}
+                  {lastOrder.paidAt && <span>Paid at: <strong>{new Date(lastOrder.paidAt).toLocaleString()}</strong></span>}
+                  {lastOrder.khqrHash && <span>Tx: <code>{lastOrder.khqrHash.slice(0, 16)}…</code></span>}
+                </div>
+              </div>
+            ) : (
+              <div className="confirm-cod-card">
+                <span className="badge-carrier badge-cod">Cash on Delivery</span>
+                <h3>{lang === 'km' ? 'ទូទាត់សាច់ប្រាក់ពេលទទួលទំនិញ' : 'Pay Cash on Delivery'}</h3>
+                <p>{t.codNote}</p>
+                <div className="confirm-cod-amount">
+                  <span>{lang === 'km' ? 'ទឹកប្រាក់ត្រូវត្រៀម' : 'Amount Due'}</span>
+                  <strong>{money(lastOrder?.total || 0)}</strong>
+                  <small>≈ {toRiel(lastOrder?.total || 0)}</small>
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </main>
+    );
+  };
 
   const adminLogout = () => {
     setAdminAuthenticated(false);
@@ -2487,13 +3291,20 @@ function App() {
         ],
       },
       Settings: {
-        description: lang === 'km' ? 'ព័ត៌មានតភ្ជាប់ Node.js API & MongoDB Atlas។' : 'Node.js + MongoDB Atlas configuration.',
+        description: lang === 'km' ? 'កំណត់គណនី Bakong KHQR ពិតប្រាកដ និងព័ត៌មានតភ្ជាប់ Server។' : 'Configure live Bakong KHQR receiving account & API connectivity.',
         columns: ['Setting', 'Current value', 'Status'],
         rows: [
           ['Node.js Backend API', backendStatus.online ? 'Connected (Express API)' : 'Not Running', backendStatus.online ? 'Active' : 'Pending'],
           ['MongoDB Atlas', backendStatus.dbConnected ? 'local.yyvs10a.mongodb.net' : 'Needs <db_password> in backend/.env', backendStatus.dbConnected ? 'Published' : 'Pending'],
-          ['Admin Route', '/localbrand/admin', 'Active'],
-          ['Payment Gateways', 'KHQR (Bakong) · ABA · ACLEDA · COD', 'Configured'],
+          ['Bakong KHQR Account', bakongDraft.bakongAccountId || 'Not configured yet', bakongDraft.bakongAccountId ? 'Active' : 'Pending'],
+          [
+            'Bakong Auto-Verify API',
+            bakongDraft.hasApiToken
+              ? `${bakongDraft.tokenExpired ? 'EXPIRED' : 'Active'} (${bakongDraft.apiTokenMask})${bakongDraft.tokenExpiresAt ? ` · exp ${new Date(bakongDraft.tokenExpiresAt).toLocaleDateString()}` : ''}`
+              : 'Needs Developer Token',
+            bakongDraft.hasApiToken && !bakongDraft.tokenExpired ? 'Active' : 'Pending',
+          ],
+          ['Admin Route', `${basePath}/admin`, 'Active'],
           ['Delivery Partners', 'VET Express & J&T Express (25 Provinces)', 'Configured'],
         ],
       },
@@ -3007,60 +3818,248 @@ function App() {
                 </section>
               </div>
             ) : (
-              <section className="admin-panel">
-                <div className="admin-panel-heading">
-                  <div>
-                    <h2>{adminTabLabels[adminSection] || adminSection}</h2>
-                    <p>{sectionData?.description}</p>
+              <>
+                {adminSection === 'Settings' && (
+                  <section className="admin-panel admin-bakong-panel" style={{ marginBottom: '22px' }}>
+                    <div className="admin-panel-heading">
+                      <div>
+                        <h2>{lang === 'km' ? 'កំណត់ការទូទាត់ពិតតាម Bakong KHQR' : 'Bakong KHQR Live Payment Gateway'}</h2>
+                        <p>
+                          {lang === 'km'
+                            ? 'បញ្ចូល Bakong Account ID (ដូចជា @aba, @aclb, @wing, @bakong) ដើម្បីទទួលប្រាក់ចូលកុងពិត និងដាក់ Token ពី api-bakong.nbc.gov.kh ដើម្បីផ្ទៀងផ្ទាត់ស្វ័យប្រវត្តិ។'
+                            : 'Enter your real Bakong Account ID (@aba, @aclb, @bakong...) to accept live bank scans and add an NBC Bakong Developer Token for auto-verification.'}
+                        </p>
+                      </div>
+                      <span className={`status-pill ${bakongDraft.bakongAccountId && (!bakongDraft.hasApiToken || !bakongDraft.tokenExpired) ? 'paid' : 'pending'}`}>
+                        {!bakongDraft.bakongAccountId
+                          ? (lang === 'km' ? 'ត្រូវការ Account ID' : 'Needs Setup')
+                          : bakongDraft.tokenExpired
+                            ? (lang === 'km' ? 'API Token ផុតកំណត់ — ត្រូវ Renew' : 'Token Expired — Renew')
+                            : bakongDraft.hasApiToken
+                              ? (lang === 'km' ? 'Live Real-Time Ready' : 'Real-Time Active')
+                              : (lang === 'km' ? 'គ្មាន API Token' : 'Manual Mode')}
+                      </span>
+                    </div>
+
+                    {bakongDraft.tokenExpired && (
+                      <div className="khqr-status-box is-warn" style={{ marginBottom: '16px' }}>
+                        <strong>
+                          {lang === 'km'
+                            ? `⚠️ Bakong API Token បានផុតកំណត់តាំងពីថ្ងៃ ${new Date(bakongDraft.tokenExpiresAt).toLocaleDateString()}`
+                            : `⚠️ Your Bakong API Token expired on ${new Date(bakongDraft.tokenExpiresAt).toLocaleDateString()}`}
+                        </strong>
+                        <p>
+                          {lang === 'km'
+                            ? 'សូមបញ្ចូលអ៊ីមែលដែលបានចុះឈ្មោះនៅ api-bakong.nbc.gov.kh ខាងក្រោម រួចចុច "Renew Token" ឬបិទភ្ជាប់ Token ថ្មី ដើម្បីឲ្យផ្ទៀងផ្ទាត់ការស្កេន Real-Time ដំណើរការ។'
+                            : 'Enter your registered Bakong Developer email below and click Renew Token Now (or paste a fresh token) to enable real-time payment detection.'}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className={`admin-bakong-grid ${bakongTestQr ? 'has-preview' : ''}`}>
+                      <form onSubmit={(e) => handleSaveBakongConfig(e)} className="admin-bakong-form">
+                        <label>
+                          {lang === 'km' ? 'ប្រភេទគណនី (Account Type)' : 'Account Type'}
+                          <select
+                            value={bakongDraft.accountType || 'individual'}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, accountType: e.target.value }))}
+                          >
+                            <option value="individual">Individual (Personal / SME Bakong ID)</option>
+                            <option value="merchant">Merchant (Bank MID + Acquiring Bank)</option>
+                          </select>
+                        </label>
+
+                        <label>
+                          Bakong Account ID *
+                          <input
+                            required
+                            placeholder="yourname@aclb / yourname@aba / 012345678@bakong"
+                            value={bakongDraft.bakongAccountId || ''}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, bakongAccountId: e.target.value }))}
+                          />
+                        </label>
+
+                        <label>
+                          {lang === 'km' ? 'ឈ្មោះហាងលើ KHQR (Merchant Name)' : 'Merchant Name (Max 25 chars)'}
+                          <input
+                            maxLength={25}
+                            placeholder="LOCALBRAND SHOP"
+                            value={bakongDraft.merchantName || ''}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, merchantName: e.target.value }))}
+                          />
+                        </label>
+
+                        <label>
+                          {lang === 'km' ? 'ទីក្រុង (City)' : 'Merchant City'}
+                          <input
+                            maxLength={15}
+                            placeholder="Phnom Penh"
+                            value={bakongDraft.merchantCity || ''}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, merchantCity: e.target.value }))}
+                          />
+                        </label>
+
+                        <label>
+                          {lang === 'km' ? 'រូបិយប័ណ្ណលំនាំដើម (Currency)' : 'Default Currency'}
+                          <select
+                            value={bakongDraft.currency || 'USD'}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, currency: e.target.value }))}
+                          >
+                            <option value="USD">USD ($)</option>
+                            <option value="KHR">KHR (៛ Riel)</option>
+                          </select>
+                        </label>
+
+                        <label>
+                          {lang === 'km' ? 'លេខទូរស័ព្ទ (ស្រេចចិត្ត)' : 'Mobile Number (Optional)'}
+                          <input
+                            placeholder="85512345678"
+                            value={bakongDraft.mobileNumber || ''}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, mobileNumber: e.target.value }))}
+                          />
+                        </label>
+
+                        {bakongDraft.accountType === 'merchant' && (
+                          <>
+                            <label>
+                              Merchant ID (Bank MID) *
+                              <input
+                                required
+                                placeholder="e.g. 123456789"
+                                value={bakongDraft.merchantId || ''}
+                                onChange={(e) => setBakongDraft((c) => ({ ...c, merchantId: e.target.value }))}
+                              />
+                            </label>
+                            <label>
+                              Acquiring Bank *
+                              <input
+                                required
+                                placeholder="e.g. ABA Bank / ACLEDA Bank"
+                                value={bakongDraft.acquiringBank || ''}
+                                onChange={(e) => setBakongDraft((c) => ({ ...c, acquiringBank: e.target.value }))}
+                              />
+                            </label>
+                          </>
+                        )}
+
+                        <label className="admin-bakong-span">
+                          {lang === 'km' ? 'អ៊ីមែលចុះឈ្មោះ Bakong (សម្រាប់ Renew Token ស្វ័យប្រវត្តិ)' : 'Registered Bakong Developer Email (for Auto-Renew / Renew Button)'}
+                          <input
+                            type="email"
+                            placeholder="registered_email@example.com (from api-bakong.nbc.gov.kh)"
+                            value={bakongDraft.developerEmail || ''}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, developerEmail: e.target.value }))}
+                          />
+                        </label>
+
+                        <label className="admin-bakong-span">
+                          Bakong Developer API Token ({bakongDraft.hasApiToken ? `${bakongDraft.tokenExpired ? 'EXPIRED' : 'Active'} ${bakongDraft.apiTokenMask}` : 'Optional — for auto-verify'})
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            placeholder={bakongDraft.hasApiToken ? 'Leave blank to keep existing token, or paste new token' : 'Paste Bearer JWT token from api-bakong.nbc.gov.kh'}
+                            value={bakongDraft.apiToken || ''}
+                            onChange={(e) => setBakongDraft((c) => ({ ...c, apiToken: e.target.value }))}
+                          />
+                        </label>
+
+                        <div className="admin-bakong-span admin-bakong-actions">
+                          <button type="submit" className="admin-add-btn" disabled={savingBakong || !backendStatus.dbConnected}>
+                            {savingBakong ? (lang === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...') : (lang === 'km' ? 'រក្សាទុក & សាកល្បង KHQR' : 'Save & Test KHQR')}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-secondary-btn"
+                            disabled={renewingBakong || !backendStatus.dbConnected || !bakongDraft.developerEmail}
+                            onClick={handleRenewBakongToken}
+                          >
+                            {renewingBakong ? (lang === 'km' ? 'កំពុង Renew...' : 'Renewing...') : (lang === 'km' ? '↻ Renew Token ឥឡូវ' : '↻ Renew Bakong Token')}
+                          </button>
+                          {bakongDraft.hasApiToken && (
+                            <button
+                              type="button"
+                              className="admin-delete-btn"
+                              disabled={savingBakong}
+                              onClick={() => handleSaveBakongConfig(null, { clearToken: true })}
+                            >
+                              {lang === 'km' ? 'លុប API Token' : 'Clear Token'}
+                            </button>
+                          )}
+                        </div>
+                      </form>
+
+                      {bakongTestQr?.qrDataUrl && (
+                        <div className="admin-bakong-test-card">
+                          <div className="khqr-card-header">
+                            <span>TEST KHQR</span>
+                            <span>{bakongDraft.currency === 'KHR' ? '៛4,100' : '$1.00'}</span>
+                          </div>
+                          <div style={{ padding: '14px', textAlign: 'center' }}>
+                            <img src={bakongTestQr.qrDataUrl} alt="Live Bakong KHQR Test" style={{ width: '165px', height: '165px', margin: '0 auto', borderRadius: '6px' }} />
+                            <strong style={{ display: 'block', marginTop: '8px', fontSize: '12.5px' }}>{bakongDraft.merchantName}</strong>
+                            <small style={{ color: 'var(--text-muted)', fontSize: '11.5px', wordBreak: 'break-all' }}>{bakongDraft.bakongAccountId}</small>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <section className="admin-panel">
+                  <div className="admin-panel-heading">
+                    <div>
+                      <h2>{adminTabLabels[adminSection] || adminSection}</h2>
+                      <p>{sectionData?.description}</p>
+                    </div>
+                    {adminSection === 'Products' && (
+                      <div className="admin-filter-pills" role="group" aria-label="Filter products">
+                        {['All', 'Bags', 'Clothing', 'Shoes', 'Accessories', 'Travel', 'Low Stock'].map((pill) => {
+                          const count = pill === 'All'
+                            ? liveProducts.length
+                            : pill === 'Low Stock'
+                              ? lowStockProducts.length
+                              : liveProducts.filter((p) => p.category === pill).length;
+                          return (
+                            <button
+                              type="button"
+                              key={pill}
+                              className={`admin-filter-pill ${adminProductFilter === pill ? 'is-active' : ''}`}
+                              onClick={() => setAdminProductFilter(pill)}
+                            >
+                              {pill} <span>{count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {adminSection === 'Orders' && (
+                      <div className="admin-filter-pills" role="group" aria-label="Filter orders">
+                        {['All', 'Processing', 'Confirmed', 'Shipped', 'Delivered', 'Pending Payment', 'Cancelled'].map((pill) => {
+                          const count = pill === 'All'
+                            ? liveOrders.length
+                            : pill === 'Pending Payment'
+                              ? liveOrders.filter((o) => (o.paymentStatus || 'Pending') === 'Pending' && o.status !== 'Cancelled').length
+                              : liveOrders.filter((o) => o.status === pill).length;
+                          return (
+                            <button
+                              type="button"
+                              key={pill}
+                              className={`admin-filter-pill ${adminOrderFilter === pill ? 'is-active' : ''}`}
+                              onClick={() => setAdminOrderFilter(pill)}
+                            >
+                              {pill} <span>{count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                  {adminSection === 'Products' && (
-                    <div className="admin-filter-pills" role="group" aria-label="Filter products">
-                      {['All', 'Bags', 'Clothing', 'Shoes', 'Accessories', 'Travel', 'Low Stock'].map((pill) => {
-                        const count = pill === 'All'
-                          ? liveProducts.length
-                          : pill === 'Low Stock'
-                            ? lowStockProducts.length
-                            : liveProducts.filter((p) => p.category === pill).length;
-                        return (
-                          <button
-                            type="button"
-                            key={pill}
-                            className={`admin-filter-pill ${adminProductFilter === pill ? 'is-active' : ''}`}
-                            onClick={() => setAdminProductFilter(pill)}
-                          >
-                            {pill} <span>{count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {adminSection === 'Orders' && (
-                    <div className="admin-filter-pills" role="group" aria-label="Filter orders">
-                      {['All', 'Processing', 'Confirmed', 'Shipped', 'Delivered', 'Pending Payment', 'Cancelled'].map((pill) => {
-                        const count = pill === 'All'
-                          ? liveOrders.length
-                          : pill === 'Pending Payment'
-                            ? liveOrders.filter((o) => (o.paymentStatus || 'Pending') === 'Pending' && o.status !== 'Cancelled').length
-                            : liveOrders.filter((o) => o.status === pill).length;
-                        return (
-                          <button
-                            type="button"
-                            key={pill}
-                            className={`admin-filter-pill ${adminOrderFilter === pill ? 'is-active' : ''}`}
-                            onClick={() => setAdminOrderFilter(pill)}
-                          >
-                            {pill} <span>{count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-                {sectionData && AdminTable({
-                  data: sectionData,
-                  interactiveOrders: (adminSection === 'Orders' || adminSection === 'Payments') && backendStatus.dbConnected && liveOrders.length > 0,
-                })}
-              </section>
+                  {sectionData && AdminTable({
+                    data: sectionData,
+                    interactiveOrders: (adminSection === 'Orders' || adminSection === 'Payments') && backendStatus.dbConnected && liveOrders.length > 0,
+                  })}
+                </section>
+              </>
             )}
           </div>
         </main>
@@ -3721,16 +4720,21 @@ function App() {
 
                 <div className="modal-action-row">
                   <div className="quantity-control modal-qty-box">
-                    <button type="button" aria-label="Decrease quantity" onClick={() => setDetailQuantity((quantity) => Math.max(1, quantity - 1))}><Icon name="minus" size={14} /></button>
+                    <button type="button" aria-label="Decrease quantity" disabled={Number(selectedProduct.stock ?? 0) <= 0 || detailQuantity <= 1} onClick={() => setDetailQuantity((quantity) => Math.max(1, quantity - 1))}><Icon name="minus" size={14} /></button>
                     <span>{detailQuantity}</span>
-                    <button type="button" aria-label="Increase quantity" onClick={() => setDetailQuantity((quantity) => Math.min(Math.max(1, selectedProduct.stock), quantity + 1))}><Icon name="plus" size={14} /></button>
+                    <button type="button" aria-label="Increase quantity" disabled={Number(selectedProduct.stock ?? 0) <= 0 || detailQuantity >= Number(selectedProduct.stock ?? 0)} onClick={() => setDetailQuantity((quantity) => Math.min(Math.max(1, selectedProduct.stock), quantity + 1))}><Icon name="plus" size={14} /></button>
                   </div>
                   <button
                     type="button"
                     className="button button-dark modal-add-btn"
+                    disabled={Number(selectedProduct.stock ?? 0) <= 0}
                     onClick={() => { addToCart(selectedProduct, detailQuantity, detailSize); setSelectedProduct(null); }}
                   >
-                    <span>{t.addToBag} · {money(selectedProduct.price * detailQuantity)}</span>
+                    <span>
+                      {Number(selectedProduct.stock ?? 0) <= 0
+                        ? (lang === 'km' ? 'អស់ពីស្តុកហើយ' : 'Out of Stock')
+                        : `${t.addToBag} · ${money(selectedProduct.price * detailQuantity)}`}
+                    </span>
                     <Icon name="bag" size={17} />
                   </button>
                 </div>
@@ -3753,7 +4757,7 @@ function App() {
                   </div>
                   <div>
                     <strong>🎁 {lang === 'km' ? 'ដឹកហ្វ្រី' : 'Free Ship'}</strong>
-                    <small>{lang === 'km' ? 'លើសពី $50+' : 'Orders $50+'}</small>
+                    <small>{lang === 'km' ? 'ភ្នំពេញ & $50+' : 'Phnom Penh & $50+'}</small>
                   </div>
                 </div>
               </div>

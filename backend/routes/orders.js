@@ -1,8 +1,10 @@
 import express from 'express';
 import Order from '../models/Order.js';
+import PaymentSession from '../models/PaymentSession.js';
 import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
-import { optionalAuth, requireAuth } from '../middleware/auth.js';
+import { requireAuth } from '../middleware/auth.js';
+import { buildDynamicKhqr, getEffectiveBakongConfig } from './payments.js';
 
 const router = express.Router();
 
@@ -14,7 +16,7 @@ const maskPhone = (phone = '') => {
   return `${digits.slice(0, 3)} *** ${digits.slice(-3)}`;
 };
 
-router.post('/', optionalAuth, async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected. Configure MONGODB_URI password in backend/.env first.' });
   }
@@ -72,6 +74,7 @@ router.post('/', optionalAuth, async (req, res) => {
         nameKm: product.nameKm,
         category: product.category,
         color: product.color,
+        selectedSize: String(item.selectedSize || '').trim(),
         price: product.price,
         quantity: qty,
         image: product.image,
@@ -83,28 +86,19 @@ router.post('/', optionalAuth, async (req, res) => {
     const afterDiscount = Math.max(0, subtotal - discount);
 
     const isPhnomPenh = String(selectedProvince).includes('Phnom Penh');
-    const baseShippingFee = isPhnomPenh
-      ? (shippingCarrier === 'VET' ? 1.50 : 1.75)
+    const shippingFee = isPhnomPenh || afterDiscount >= 50
+      ? 0
       : (shippingCarrier === 'VET' ? 2.00 : 2.50);
-
-    const shippingFee = afterDiscount >= 50 ? 0 : baseShippingFee;
     const total = Number((afterDiscount + shippingFee).toFixed(2));
     const totalKhr = Math.round(total * KHR_RATE);
 
     const prefix = shippingCarrier === 'VET' ? 'VET' : 'JT';
     const orderNumber = `${prefix}-KH${Math.floor(100000 + Math.random() * 900000)}`;
+    const userId = req.user?.userId && req.user.userId !== 'env-admin' ? req.user.userId : null;
 
-    // Atomically decrement stock where sufficient stock remains
-    for (const item of normalizedItems) {
-      await Product.updateOne(
-        { id: item.productId, stock: { $gte: item.quantity } },
-        { $inc: { stock: -item.quantity } },
-      );
-    }
-
-    const order = await Order.create({
+    const orderData = {
       orderNumber,
-      userId: req.user?.userId && req.user.userId !== 'env-admin' ? req.user.userId : null,
+      userId,
       items: normalizedItems,
       subtotal,
       discount,
@@ -114,17 +108,116 @@ router.post('/', optionalAuth, async (req, res) => {
       totalKhr,
       shippingCarrier,
       paymentMethod,
-      paymentStatus: 'Pending',
-      status: 'Processing',
       customerName: String(customerName).trim(),
       customerPhone: String(customerPhone).trim(),
       selectedProvince: String(selectedProvince).trim(),
       customerDistrict: String(customerDistrict).trim(),
       customerAddress: String(customerAddress).trim(),
       customerNote: String(customerNote || '').trim(),
+    };
+
+    // COD creates a confirmed-pending-delivery Order immediately and reserves stock atomically
+    if (paymentMethod === 'COD') {
+      const decremented = [];
+      for (const item of normalizedItems) {
+        const updated = await Product.findOneAndUpdate(
+          { id: item.productId, stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity } },
+        );
+        if (!updated) {
+          for (const prev of decremented) {
+            await Product.updateOne({ id: prev.productId }, { $inc: { stock: prev.quantity } });
+          }
+          return res.status(409).json({ error: `${item.name} just sold out. Please adjust your bag.` });
+        }
+        decremented.push(item);
+      }
+
+      const order = await Order.create({
+        ...orderData,
+        paymentStatus: 'Pending',
+        status: 'Processing',
+      });
+
+      return res.status(201).json({ order });
+    }
+
+    // Online/KHQR checkout stays in PaymentSession until Bakong confirms payment (prevents unpaid orders & stock lockup)
+    const cfg = await getEffectiveBakongConfig();
+    let khqrFields = {};
+    let khqrPayload = null;
+
+    if (cfg.bakongAccountId) {
+      try {
+        const generated = await buildDynamicKhqr({
+          cfg,
+          amountUsd: total,
+          billNumber: orderNumber,
+        });
+        khqrFields = {
+          khqrMd5: generated.md5,
+          khqrAccountId: cfg.bakongAccountId,
+          khqrString: generated.qrString,
+          khqrCurrency: generated.currency,
+          khqrAmount: generated.amount,
+          khqrExpiresAt: generated.expiresAt,
+        };
+        khqrPayload = {
+          configured: true,
+          autoVerifyEnabled: cfg.autoVerifyReady,
+          paid: false,
+          paymentStatus: 'Pending',
+          orderNumber,
+          bakongAccountId: cfg.bakongAccountId,
+          merchantName: cfg.merchantName,
+          currency: generated.currency,
+          amount: generated.amount,
+          amountFormatted: generated.currency === 'KHR'
+            ? `៛${Math.round(generated.amount).toLocaleString()}`
+            : `$${Number(generated.amount).toFixed(2)}`,
+          qrString: generated.qrString,
+          qrDataUrl: generated.qrDataUrl,
+          md5: generated.md5,
+          expiresAt: generated.expiresAt,
+        };
+      } catch (qrError) {
+        khqrPayload = {
+          configured: true,
+          autoVerifyEnabled: cfg.autoVerifyReady,
+          paid: false,
+          paymentStatus: 'Pending',
+          orderNumber,
+          merchantName: cfg.merchantName,
+          error: qrError.message,
+        };
+      }
+    } else {
+      khqrPayload = {
+        configured: false,
+        autoVerifyEnabled: false,
+        paid: false,
+        paymentStatus: 'Pending',
+        orderNumber,
+        merchantName: cfg.merchantName,
+        error: 'Bakong Account ID is not configured yet. Set it in Admin → Settings or backend/.env.',
+      };
+    }
+
+    const session = await PaymentSession.create({
+      ...orderData,
+      ...khqrFields,
+      status: 'Pending',
     });
 
-    return res.status(201).json({ order });
+    return res.status(201).json({
+      isPaymentSession: true,
+      order: {
+        ...session.toObject(),
+        paymentStatus: 'Pending',
+        status: 'Pending Payment',
+      },
+      khqr: khqrPayload,
+    });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
@@ -135,7 +228,10 @@ router.get('/mine', requireAuth, async (req, res) => {
     return res.status(503).json({ error: 'Database not connected' });
   }
   try {
-    const orders = await Order.find({ userId: req.user.userId }).sort({ createdAt: -1 }).lean();
+    const orders = await Order.find({
+      userId: req.user.userId,
+      $or: [{ paymentMethod: 'COD' }, { paymentStatus: 'Paid' }],
+    }).sort({ createdAt: -1 }).lean();
     return res.json({ orders });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -148,7 +244,10 @@ router.get('/track/:orderNumber', async (req, res) => {
   }
   try {
     const code = decodeURIComponent(req.params.orderNumber).replace(/^#/, '').trim().toUpperCase();
-    const order = await Order.findOne({ orderNumber: code }).lean();
+    const order = await Order.findOne({
+      orderNumber: code,
+      $or: [{ paymentMethod: 'COD' }, { paymentStatus: 'Paid' }],
+    }).lean();
     if (!order) {
       return res.status(404).json({ error: `Order #${code} not found` });
     }

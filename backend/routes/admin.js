@@ -7,6 +7,13 @@ import Subscriber from '../models/Subscriber.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { CMS_SETTING_KEY, normalizeCmsMedia } from './cms.js';
+import {
+  BAKONG_SETTING_KEY,
+  buildDynamicKhqr,
+  getEffectiveBakongConfig,
+  renewBakongTokenWithEmail,
+  sanitizePublicBakongConfig,
+} from './payments.js';
 
 const router = express.Router();
 
@@ -18,12 +25,14 @@ router.get('/overview', async (_req, res) => {
   }
 
   try {
-    const [products, orders, users, subscribers, cmsDoc] = await Promise.all([
+    const [products, orders, users, subscribers, cmsDoc, bakongCfg] = await Promise.all([
       Product.find().sort({ id: 1 }).lean(),
-      Order.find().sort({ createdAt: -1 }).lean(),
+      // Only show COD orders or confirmed Paid online orders (hide abandoned unpaid KHQR records)
+      Order.find({ $or: [{ paymentMethod: 'COD' }, { paymentStatus: 'Paid' }] }).sort({ createdAt: -1 }).lean(),
       User.find({ role: 'customer' }).select('-passwordHash').sort({ createdAt: -1 }).lean(),
       Subscriber.find().sort({ createdAt: -1 }).lean(),
       Setting.findOne({ key: CMS_SETTING_KEY }).lean(),
+      getEffectiveBakongConfig(),
     ]);
 
     const activeOrders = orders.filter((o) => o.status !== 'Cancelled');
@@ -70,6 +79,7 @@ router.get('/overview', async (_req, res) => {
       customers: Array.from(customerSpend.values()),
       subscribers,
       cms: normalizeCmsMedia(cmsDoc?.value || {}),
+      bakongConfig: sanitizePublicBakongConfig(bakongCfg),
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -122,6 +132,104 @@ router.delete('/orders/:orderNumber', async (req, res) => {
     return res.json({ deleted: true, orderNumber: code });
   } catch (error) {
     return res.status(500).json({ error: error.message });
+  }
+});
+
+router.put('/bakong', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const currentDoc = await Setting.findOne({ key: BAKONG_SETTING_KEY }).lean();
+    const prev = currentDoc?.value || {};
+
+    const nextAccount = String(req.body?.bakongAccountId ?? prev.bakongAccountId ?? '').trim();
+    const nextName = String(req.body?.merchantName ?? prev.merchantName ?? 'LOCALBRAND SHOP').trim().slice(0, 25) || 'LOCALBRAND SHOP';
+    const nextCity = String(req.body?.merchantCity ?? prev.merchantCity ?? 'Phnom Penh').trim().slice(0, 15) || 'Phnom Penh';
+    const nextMobile = String(req.body?.mobileNumber ?? prev.mobileNumber ?? '').trim().slice(0, 20);
+    const nextCurrency = String(req.body?.currency ?? prev.currency ?? 'USD').toUpperCase() === 'KHR' ? 'KHR' : 'USD';
+    const nextType = req.body?.accountType === 'merchant' ? 'merchant' : 'individual';
+    const nextMerchantId = String(req.body?.merchantId ?? prev.merchantId ?? '').trim();
+    const nextAcquiringBank = String(req.body?.acquiringBank ?? prev.acquiringBank ?? '').trim();
+    const nextDeveloperEmail = String(req.body?.developerEmail ?? prev.developerEmail ?? '').trim();
+    const nextApiUrl = String(req.body?.apiUrl ?? prev.apiUrl ?? 'https://api-bakong.nbc.gov.kh/v1').trim().replace(/\/+$/, '');
+
+    let nextToken = prev.apiToken || '';
+    if (req.body?.clearToken) {
+      nextToken = '';
+    } else if (typeof req.body?.apiToken === 'string' && req.body.apiToken.trim()) {
+      nextToken = req.body.apiToken.trim();
+    }
+
+    if (nextAccount && !nextAccount.includes('@')) {
+      return res.status(400).json({ error: 'Bakong Account ID must be like username@aclb, username@aba, or phone@bakong' });
+    }
+    if (nextType === 'merchant' && nextAccount && (!nextMerchantId || !nextAcquiringBank)) {
+      return res.status(400).json({ error: 'Merchant account type requires Merchant ID and Acquiring Bank' });
+    }
+
+    const nextValue = {
+      bakongAccountId: nextAccount,
+      merchantName: nextName,
+      merchantCity: nextCity,
+      mobileNumber: nextMobile,
+      currency: nextCurrency,
+      accountType: nextType,
+      merchantId: nextMerchantId,
+      acquiringBank: nextAcquiringBank,
+      developerEmail: nextDeveloperEmail,
+      apiUrl: nextApiUrl || 'https://api-bakong.nbc.gov.kh/v1',
+      apiToken: nextToken,
+    };
+
+    // Dry-run KHQR validation with official SDK when Bakong Account ID is entered
+    let testPreview = null;
+    if (nextAccount) {
+      const effectiveTestCfg = await getEffectiveBakongConfig();
+      const testCfg = {
+        ...effectiveTestCfg,
+        ...nextValue,
+        apiToken: nextToken || effectiveTestCfg.apiToken,
+      };
+      testPreview = await buildDynamicKhqr({
+        cfg: testCfg,
+        amountUsd: 1.00,
+        billNumber: 'TEST-KHQR',
+      });
+    }
+
+    await Setting.findOneAndUpdate(
+      { key: BAKONG_SETTING_KEY },
+      { key: BAKONG_SETTING_KEY, value: nextValue },
+      { upsert: true, new: true },
+    );
+
+    const updatedCfg = await getEffectiveBakongConfig();
+    return res.json({
+      bakongConfig: sanitizePublicBakongConfig(updatedCfg),
+      testPreview: testPreview ? { md5: testPreview.md5, qrDataUrl: testPreview.qrDataUrl } : null,
+    });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+});
+
+router.post('/bakong/renew', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const cfg = await getEffectiveBakongConfig();
+    const targetEmail = String(req.body?.developerEmail || cfg.developerEmail || '').trim();
+    const targetUrl = String(req.body?.apiUrl || cfg.apiUrl || 'https://api-bakong.nbc.gov.kh/v1').trim().replace(/\/+$/, '');
+    await renewBakongTokenWithEmail({ email: targetEmail, apiUrl: targetUrl });
+    const updatedCfg = await getEffectiveBakongConfig();
+    return res.json({
+      renewed: true,
+      bakongConfig: sanitizePublicBakongConfig(updatedCfg),
+    });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
   }
 });
 

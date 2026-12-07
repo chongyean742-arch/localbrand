@@ -3,15 +3,20 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "npm --prefix frontend run dev",
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",
     "preview": "npm --prefix frontend run preview",
+    "start": "npm --prefix backend start",
     "backend": "npm --prefix backend run dev",
     "backend:start": "npm --prefix backend start",
     "backend:seed": "npm --prefix backend run seed",
     "dev:all": "node scripts/dev-all.mjs",
-    "install:all": "npm --prefix frontend install && npm --prefix backend install"
+    "install:all": "npm --prefix frontend install --include=dev && npm --prefix backend install",
+    "render:build": "npm run install:all && npm run build"
   }
 }

@@ -11,7 +11,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body, token, timeoutMs = 6000 } = {}) {
+async function request(path, { method = 'GET', body, token, timeoutMs = 30000 } = {}) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -56,7 +56,7 @@ async function request(path, { method = 'GET', body, token, timeoutMs = 6000 } =
 }
 
 export const api = {
-  health: () => request('/health', { timeoutMs: 3500 }),
+  health: () => request('/health', { timeoutMs: 45000 }),
   getProducts: (params = {}) => {
     const qs = new URLSearchParams();
     if (params.category && params.category !== 'All') qs.set('category', params.category);
@@ -75,6 +75,12 @@ export const api = {
   subscribeNewsletter: (payload) => request('/subscribers', { method: 'POST', body: payload }),
   getCmsMedia: () => request('/cms'),
   updateCmsMedia: (payload, token) => request('/cms', { method: 'PUT', body: payload, token, timeoutMs: 15000 }),
+  getKhqrPublicStatus: () => request('/payments/khqr/public-status'),
+  generateKhqr: (payload) => request('/payments/khqr/generate', { method: 'POST', body: payload, timeoutMs: 10000 }),
+  checkKhqrStatus: (payload) => request('/payments/khqr/check', { method: 'POST', body: payload, timeoutMs: 12000 }),
+  cancelKhqrOrder: (payload, token) => request('/payments/khqr/cancel', { method: 'POST', body: payload, token }),
+  saveAdminBakongConfig: (payload, token) => request('/admin/bakong', { method: 'PUT', body: payload, token, timeoutMs: 12000 }),
+  renewAdminBakongToken: (payload, token) => request('/admin/bakong/renew', { method: 'POST', body: payload, token, timeoutMs: 12000 }),
   getAdminOverview: (token) => request('/admin/overview', { token }),
   createAdminProduct: (payload, token) => request('/products', { method: 'POST', body: payload, token, timeoutMs: 15000 }),
   updateAdminProduct: (id, payload, token) => request(`/products/${id}`, { method: 'PUT', body: payload, token, timeoutMs: 15000 }),
