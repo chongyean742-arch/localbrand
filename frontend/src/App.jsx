@@ -507,6 +507,18 @@ function App() {
   const [savingBakong, setSavingBakong] = useState(false);
   const [renewingBakong, setRenewingBakong] = useState(false);
   const [bakongTestQr, setBakongTestQr] = useState(null);
+  const [telegramDraft, setTelegramDraft] = useState({
+    enabled: true,
+    chatId: '',
+    botToken: '',
+    hasBotToken: false,
+    botTokenMask: '',
+    configured: false,
+    source: 'none',
+  });
+  const [savingTelegram, setSavingTelegram] = useState(false);
+  const [testingTelegram, setTestingTelegram] = useState(false);
+  const [telegramFeedback, setTelegramFeedback] = useState(null);
 
   const t = translations[lang] || translations.km;
 
@@ -563,6 +575,9 @@ function App() {
       }
       if (data?.bakongConfig) {
         setBakongDraft((curr) => ({ ...curr, ...data.bakongConfig, apiToken: '' }));
+      }
+      if (data?.telegramConfig) {
+        setTelegramDraft((curr) => ({ ...curr, ...data.telegramConfig, botToken: '' }));
       }
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
@@ -635,6 +650,9 @@ function App() {
           setAdminOverview(data);
           if (data?.bakongConfig) {
             setBakongDraft((curr) => ({ ...curr, ...data.bakongConfig, apiToken: '' }));
+          }
+          if (data?.telegramConfig) {
+            setTelegramDraft((curr) => ({ ...curr, ...data.telegramConfig, botToken: '' }));
           }
         })
         .catch((error) => {
@@ -1498,6 +1516,56 @@ function App() {
       }
     } finally {
       setRenewingBakong(false);
+    }
+  };
+
+  const handleSaveTelegramConfig = async (event, { clearToken = false } = {}) => {
+    if (event) event.preventDefault();
+    if (savingTelegram) return;
+    setSavingTelegram(true);
+    setTelegramFeedback(null);
+    try {
+      const res = await api.saveAdminTelegramConfig({ ...telegramDraft, clearToken }, adminToken);
+      if (res.telegramConfig) {
+        setTelegramDraft((curr) => ({ ...curr, ...res.telegramConfig, botToken: '' }));
+      }
+      await refreshAdminOverview();
+      const msg = clearToken
+        ? (lang === 'km' ? 'បានលុប Telegram Bot Token!' : 'Cleared Telegram Bot Token.')
+        : (lang === 'km' ? 'បានរក្សាទុកការកំណត់ Telegram Bot ជោគជ័យ!' : 'Saved Telegram Bot notification settings!');
+      setTelegramFeedback({ type: 'ok', text: msg });
+      setNotice(msg);
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setTelegramFeedback({ type: 'warn', text: error.message });
+        setNotice(error.message);
+      }
+    } finally {
+      setSavingTelegram(false);
+    }
+  };
+
+  const handleTestTelegramConfig = async () => {
+    if (testingTelegram) return;
+    setTestingTelegram(true);
+    setTelegramFeedback(null);
+    try {
+      const res = await api.testAdminTelegramConfig({
+        botToken: telegramDraft.botToken,
+        chatId: telegramDraft.chatId,
+      }, adminToken);
+      const msg = lang === 'km'
+        ? `បានផ្ញើសារតេស្តទៅ Telegram (${res.sentToCount || 1} Chat) ជោគជ័យ! សូមពិនិត្យ Telegram របស់អ្នក។`
+        : `Sent test notification to Telegram (${res.sentToCount || 1} chat)! Check your Telegram now.`;
+      setTelegramFeedback({ type: 'ok', text: msg });
+      setNotice(msg);
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setTelegramFeedback({ type: 'warn', text: error.message });
+        setNotice(error.message);
+      }
+    } finally {
+      setTestingTelegram(false);
     }
   };
 
@@ -3399,6 +3467,13 @@ function App() {
             bakongDraft.hasApiToken && !bakongDraft.tokenExpired ? 'Active' : 'Pending',
           ],
           ['Admin Route', `${basePath}/admin`, 'Active'],
+          [
+            'Telegram Order Alerts',
+            telegramDraft.configured
+              ? `${telegramDraft.enabled ? 'Enabled' : 'Paused'} · Chat ${telegramDraft.chatId} (${telegramDraft.botTokenMask})`
+              : 'Needs Bot Token & Chat ID',
+            telegramDraft.configured && telegramDraft.enabled ? 'Active' : 'Pending',
+          ],
           ['Delivery Partners', 'VET Express & J&T Express (25 Provinces)', 'Configured'],
         ],
       },
@@ -3914,6 +3989,7 @@ function App() {
             ) : (
               <>
                 {adminSection === 'Settings' && (
+                  <>
                   <section className="admin-panel admin-bakong-panel" style={{ marginBottom: '22px' }}>
                     <div className="admin-panel-heading">
                       <div>
@@ -4097,6 +4173,103 @@ function App() {
                       )}
                     </div>
                   </section>
+
+                  <section className="admin-panel admin-bakong-panel" style={{ marginBottom: '22px' }}>
+                    <div className="admin-panel-heading">
+                      <div>
+                        <h2>{lang === 'km' ? '✈️ ជូនដំណឹង Telegram ភ្លាមៗពេលមានការកុម្ម៉ង់' : '✈️ Instant Telegram Admin Order Alerts'}</h2>
+                        <p>
+                          {lang === 'km'
+                            ? 'ផ្ញើសារជូនដំណឹងមក Telegram របស់ Admin ភ្លាមៗនៅពេលអតិថិជនបញ្ជាទិញទំនិញ (COD ឬ ស្កេន Bakong KHQR រួចរាល់)។'
+                            : 'Send real-time Telegram alerts to Admin immediately whenever a COD or paid Bakong KHQR order completes.'}
+                        </p>
+                      </div>
+                      <span className={`status-pill ${telegramDraft.configured && telegramDraft.enabled ? 'paid' : 'pending'}`}>
+                        {!telegramDraft.configured
+                          ? (lang === 'km' ? 'ត្រូវការ Bot & Chat ID' : 'Needs Setup')
+                          : telegramDraft.enabled
+                            ? (lang === 'km' ? 'កំពុងដំណើរការ' : 'Telegram Active')
+                            : (lang === 'km' ? 'បានផ្អាក' : 'Paused')}
+                      </span>
+                    </div>
+
+                    <div className="admin-telegram-guide">
+                      <strong>{lang === 'km' ? 'របៀបភ្ជាប់រហ័ស (៣ ជំហាន)៖' : 'Quick 3-Step Setup:'}</strong>
+                      <span>
+                        {lang === 'km'
+                          ? '១) បើក @BotFather លើ Telegram → វាយ /newbot ដើម្បីយក Bot Token · ២) ផ្ញើ /start ទៅ Bot ថ្មីរបស់អ្នក រួចយក Chat ID ពី @userinfobot (អាចដាក់ច្រើន ID ដោយប្រើសញ្ញាក្បៀស ,) · ៣) បិទភ្ជាប់ខាងក្រោម រួចចុច "សាកល្បងផ្ញើសារ"។'
+                          : '1) Message @BotFather → /newbot to copy your Bot Token · 2) Send /start to your new bot and get your Chat ID from @userinfobot (comma-separate multiple IDs) · 3) Paste below, Save & click Send Test Alert.'}
+                      </span>
+                    </div>
+
+                    {telegramFeedback && (
+                      <div className={`khqr-status-box ${telegramFeedback.type === 'ok' ? 'is-paid' : 'is-warn'}`} style={{ marginBottom: '14px' }}>
+                        <strong>{telegramFeedback.text}</strong>
+                      </div>
+                    )}
+
+                    <form onSubmit={(e) => handleSaveTelegramConfig(e)} className="admin-bakong-form">
+                      <label className="admin-bakong-span admin-toggle-row">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(telegramDraft.enabled)}
+                          onChange={(e) => setTelegramDraft((c) => ({ ...c, enabled: e.target.checked }))}
+                        />
+                        <span>
+                          {lang === 'km'
+                            ? 'បើកការផ្ញើសារ Telegram ភ្លាមៗពេលមានការកុម្ម៉ង់ថ្មី (COD & Bakong Paid)'
+                            : 'Enable instant Telegram order notifications on confirmed orders (COD & Bakong Paid)'}
+                        </span>
+                      </label>
+
+                      <label>
+                        {lang === 'km'
+                          ? `Telegram Bot Token (${telegramDraft.hasBotToken ? `រក្សាទុក ${telegramDraft.botTokenMask}` : 'ពី @BotFather'})`
+                          : `Telegram Bot Token (${telegramDraft.hasBotToken ? `Saved ${telegramDraft.botTokenMask}` : 'From @BotFather'})`}
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          placeholder={telegramDraft.hasBotToken ? 'Leave blank to keep existing Bot Token, or paste new one' : '123456789:ABCdefGHIjklmNOPqrsTUVwxyz...'}
+                          value={telegramDraft.botToken || ''}
+                          onChange={(e) => setTelegramDraft((c) => ({ ...c, botToken: e.target.value }))}
+                        />
+                      </label>
+
+                      <label>
+                        {lang === 'km' ? 'Telegram Admin Chat ID *' : 'Telegram Admin Chat ID *'}
+                        <input
+                          placeholder="e.g. 987654321 or -1001234567890"
+                          value={telegramDraft.chatId || ''}
+                          onChange={(e) => setTelegramDraft((c) => ({ ...c, chatId: e.target.value }))}
+                        />
+                      </label>
+
+                      <div className="admin-bakong-span admin-bakong-actions">
+                        <button type="submit" className="admin-add-btn" disabled={savingTelegram || !backendStatus.dbConnected}>
+                          {savingTelegram ? (lang === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...') : (lang === 'km' ? 'រក្សាទុក Telegram Settings' : 'Save Telegram Settings')}
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-secondary-btn"
+                          disabled={testingTelegram || !backendStatus.dbConnected}
+                          onClick={handleTestTelegramConfig}
+                        >
+                          {testingTelegram ? (lang === 'km' ? 'កំពុងផ្ញើសាកល្បង...' : 'Sending Test...') : (lang === 'km' ? '✈️ សាកល្បងផ្ញើសារ Telegram' : '✈️ Send Test Alert')}
+                        </button>
+                        {telegramDraft.hasBotToken && (
+                          <button
+                            type="button"
+                            className="admin-delete-btn"
+                            disabled={savingTelegram}
+                            onClick={() => handleSaveTelegramConfig(null, { clearToken: true })}
+                          >
+                            {lang === 'km' ? 'លុប Bot Token' : 'Clear Bot Token'}
+                          </button>
+                        )}
+                      </div>
+                    </form>
+                  </section>
+                  </>
                 )}
 
                 <section className="admin-panel">

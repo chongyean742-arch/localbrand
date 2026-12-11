@@ -5,6 +5,7 @@ import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { buildDynamicKhqr, getEffectiveBakongConfig } from './payments.js';
+import { notifyAdminNewOrder } from '../utils/telegram.js';
 
 const router = express.Router();
 
@@ -138,6 +139,8 @@ router.post('/', requireAuth, async (req, res) => {
         paymentStatus: 'Pending',
         status: 'Processing',
       });
+
+      void notifyAdminNewOrder({ order, trigger: 'cod' });
 
       return res.status(201).json({ order });
     }

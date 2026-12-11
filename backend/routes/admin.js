@@ -16,6 +16,13 @@ import {
   renewBakongTokenWithEmail,
   sanitizePublicBakongConfig,
 } from './payments.js';
+import {
+  TELEGRAM_SETTING_KEY,
+  getEffectiveTelegramConfig,
+  parseChatIds,
+  sanitizePublicTelegramConfig,
+  sendTelegramMessage,
+} from '../utils/telegram.js';
 
 const router = express.Router();
 
@@ -27,7 +34,7 @@ router.get('/overview', async (_req, res) => {
   }
 
   try {
-    const [products, orders, pendingSessions, users, subscribers, cmsDoc, bakongCfg] = await Promise.all([
+    const [products, orders, pendingSessions, users, subscribers, cmsDoc, bakongCfg, telegramCfg] = await Promise.all([
       Product.find().sort({ id: 1 }).lean(),
       // Only show COD orders or confirmed Paid online orders (hide abandoned unpaid KHQR records)
       Order.find({ $or: [{ paymentMethod: 'COD' }, { paymentStatus: 'Paid' }] }).sort({ createdAt: -1 }).lean(),
@@ -36,6 +43,7 @@ router.get('/overview', async (_req, res) => {
       Subscriber.find().sort({ createdAt: -1 }).lean(),
       Setting.findOne({ key: CMS_SETTING_KEY }).lean(),
       getEffectiveBakongConfig(),
+      getEffectiveTelegramConfig(),
     ]);
 
     const activeOrders = orders.filter((o) => o.status !== 'Cancelled');
@@ -84,6 +92,7 @@ router.get('/overview', async (_req, res) => {
       subscribers,
       cms: normalizeCmsMedia(cmsDoc?.value || {}),
       bakongConfig: sanitizePublicBakongConfig(bakongCfg),
+      telegramConfig: sanitizePublicTelegramConfig(telegramCfg),
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -270,6 +279,86 @@ router.post('/bakong/renew', async (req, res) => {
     return res.json({
       renewed: true,
       bakongConfig: sanitizePublicBakongConfig(updatedCfg),
+    });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+});
+
+router.put('/telegram', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const currentDoc = await Setting.findOne({ key: TELEGRAM_SETTING_KEY }).lean();
+    const prev = currentDoc?.value || {};
+
+    const nextEnabled = req.body?.enabled !== undefined ? Boolean(req.body.enabled) : (prev.enabled ?? true);
+    const nextChatId = String(req.body?.chatId ?? prev.chatId ?? '').trim();
+
+    let nextBotToken = prev.botToken || '';
+    if (req.body?.clearToken) {
+      nextBotToken = '';
+    } else if (typeof req.body?.botToken === 'string' && req.body.botToken.trim()) {
+      nextBotToken = req.body.botToken.trim();
+    }
+
+    if (nextBotToken && !/^\d+:[A-Za-z0-9_-]{20,}$/.test(nextBotToken)) {
+      return res.status(400).json({ error: 'Telegram Bot Token format looks invalid (expected e.g. 123456:ABC... from @BotFather).' });
+    }
+    if (nextEnabled && (!nextChatId || parseChatIds(nextChatId).length === 0)) {
+      return res.status(400).json({ error: 'Admin Chat ID is required when Telegram alerts are enabled.' });
+    }
+
+    const nextValue = {
+      enabled: nextEnabled,
+      chatId: nextChatId,
+      botToken: nextBotToken,
+    };
+
+    await Setting.findOneAndUpdate(
+      { key: TELEGRAM_SETTING_KEY },
+      { key: TELEGRAM_SETTING_KEY, value: nextValue },
+      { upsert: true, new: true },
+    );
+
+    const updatedCfg = await getEffectiveTelegramConfig();
+    return res.json({
+      telegramConfig: sanitizePublicTelegramConfig(updatedCfg),
+    });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+});
+
+router.post('/telegram/test', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const savedCfg = await getEffectiveTelegramConfig();
+    const botToken = String(req.body?.botToken || '').trim() || savedCfg.botToken;
+    const chatId = String(req.body?.chatId || '').trim() || savedCfg.chatId;
+
+    const testHtml = [
+      '🔔 <b>localbrand Cambodia — Telegram Bot Connected!</b>',
+      '',
+      '✅ ការតភ្ជាប់ Telegram Admin Alert ដំណើរការជោគជ័យ!',
+      'ចាប់ពីពេលនេះទៅ នៅពេលអតិថិជនបញ្ជាទិញទំនិញ (COD ឬ ស្កេន Bakong KHQR រួច) ប្រព័ន្ធនឹងផ្ញើសារជូនដំណឹងមកទីនេះភ្លាមៗ។',
+      '',
+      `🕒 Time: ${new Date().toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', hour12: true })} ICT`,
+    ].join('\n');
+
+    const results = await sendTelegramMessage({
+      botToken,
+      chatId,
+      text: testHtml,
+    });
+
+    return res.json({
+      sent: true,
+      sentToCount: results.length,
+      results,
     });
   } catch (error) {
     return res.status(400).json({ error: error.message });

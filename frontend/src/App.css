@@ -5544,6 +5544,45 @@ button { cursor: pointer; }
   margin-top: 4px;
 }
 
+.admin-telegram-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-light);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.admin-telegram-guide strong {
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.admin-bakong-form label.admin-toggle-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-soft);
+  cursor: pointer;
+}
+
+.admin-bakong-form label.admin-toggle-row input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
 .admin-bakong-test-card {
   border-radius: 12px;
   overflow: hidden;

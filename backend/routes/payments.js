@@ -7,6 +7,7 @@ import Setting from '../models/Setting.js';
 import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { notifyAdminNewOrder } from '../utils/telegram.js';
 
 const { BakongKHQR, IndividualInfo, MerchantInfo, khqrData } = khqrPkg;
 
@@ -351,6 +352,7 @@ export const promotePaymentSessionToOrder = async ({
   paidAt = new Date(),
 }) => {
   let confirmedOrder = await Order.findOne({ orderNumber: session.orderNumber });
+  let newlyCreated = false;
   if (!confirmedOrder) {
     for (const item of session.items || []) {
       const updatedStock = await Product.findOneAndUpdate(
@@ -394,6 +396,7 @@ export const promotePaymentSessionToOrder = async ({
         payerAccountId,
         paidAt,
       });
+      newlyCreated = true;
     } catch (createErr) {
       if (createErr?.code === 11000) {
         confirmedOrder = await Order.findOne({ orderNumber: session.orderNumber });
@@ -403,6 +406,10 @@ export const promotePaymentSessionToOrder = async ({
     }
   }
   await PaymentSession.deleteOne({ _id: session._id });
+  if (newlyCreated && confirmedOrder) {
+    const trigger = khqrHash === 'manual-admin-confirm' ? 'admin_confirm' : 'khqr_paid';
+    void notifyAdminNewOrder({ order: confirmedOrder, trigger });
+  }
   return confirmedOrder;
 };
 
@@ -594,12 +601,16 @@ router.post('/khqr/check', async (req, res) => {
 
       let confirmedOrder;
       if (existingOrder) {
+        const wasPaid = existingOrder.paymentStatus === 'Paid';
         existingOrder.paymentStatus = 'Paid';
         if (existingOrder.status === 'Processing') existingOrder.status = 'Confirmed';
         existingOrder.khqrHash = khqrHash;
         existingOrder.payerAccountId = payerAccountId;
         existingOrder.paidAt = paidAt;
         confirmedOrder = await existingOrder.save();
+        if (!wasPaid) {
+          void notifyAdminNewOrder({ order: confirmedOrder, trigger: 'khqr_paid' });
+        }
       } else {
         confirmedOrder = await promotePaymentSessionToOrder({
           session: lockedSession,
