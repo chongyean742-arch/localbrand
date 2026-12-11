@@ -374,8 +374,8 @@ router.post('/telegram/detect-chat', async (req, res) => {
   try {
     const savedCfg = await getEffectiveTelegramConfig();
     const botToken = String(req.body?.botToken || '').trim() || savedCfg.botToken;
-    const chats = await detectTelegramChats({ botToken });
-    return res.json({ chats });
+    const detected = await detectTelegramChats({ botToken });
+    return res.json(detected);
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }

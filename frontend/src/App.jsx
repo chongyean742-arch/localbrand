@@ -1577,19 +1577,20 @@ function App() {
     try {
       const res = await api.detectAdminTelegramChats({ botToken: telegramDraft.botToken }, adminToken);
       const chats = res.chats || [];
+      const botHandle = res.botUsername ? `@${res.botUsername}` : '';
       if (chats.length === 0) {
         const msg = lang === 'km'
-          ? 'រកមិនទាន់ឃើញ Chat ទេ! សូមបើក Bot របស់អ្នកលើ Telegram ហើយចុច "Start" (ឬផ្ញើ "Hi") សិន រួចចុចប៊ូតុងនេះម្ដងទៀត។'
-          : 'No chats detected yet! Open your bot in Telegram, press Start (/start) or send "Hi", then click Detect again.';
-        setTelegramFeedback({ type: 'warn', text: msg });
+          ? `រកមិនទាន់ឃើញសារថ្មីទៅកាន់ ${botHandle || 'Bot នេះ'} ទេ! សូមបើក ${botHandle ? `https://t.me/${res.botUsername}` : 'Bot របស់អ្នក'} លើ Telegram ហើយផ្ញើ "Hi" (ឬយកលេខ ID ពី @userinfobot)។`
+          : `No recent messages found for ${botHandle || 'this bot'}! Open ${botHandle ? `https://t.me/${res.botUsername}` : 'your bot'} on Telegram, press Start or send "Hi", then click Detect again (or copy your numeric ID from @userinfobot).`;
+        setTelegramFeedback({ type: 'warn', text: msg, botUsername: res.botUsername || '' });
         setNotice(msg);
       } else {
         const primary = chats[chats.length - 1];
-        setTelegramDraft((c) => ({ ...c, chatId: primary.id }));
+        setTelegramDraft((c) => ({ ...c, chatId: primary.id, enabled: true }));
         const msg = lang === 'km'
           ? `រកឃើញ Chat ID ៖ ${primary.id} (${primary.label})! សូមចុច "រក្សាទុក Telegram Settings" រួច "សាកល្បងផ្ញើសារ"។`
           : `Detected Chat ID: ${primary.id} (${primary.label})! Click Save Telegram Settings, then Send Test Alert.`;
-        setTelegramFeedback({ type: 'ok', text: msg });
+        setTelegramFeedback({ type: 'ok', text: msg, botUsername: res.botUsername || '' });
         setNotice(msg);
       }
     } catch (error) {
@@ -4248,6 +4249,20 @@ function App() {
                     {telegramFeedback && (
                       <div className={`khqr-status-box ${telegramFeedback.type === 'ok' ? 'is-paid' : 'is-warn'}`} style={{ marginBottom: '14px' }}>
                         <strong>{telegramFeedback.text}</strong>
+                        {telegramFeedback.type === 'warn' && telegramFeedback.botUsername && (
+                          <p style={{ marginTop: '6px' }}>
+                            <a
+                              href={`https://t.me/${telegramFeedback.botUsername}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-link"
+                            >
+                              {lang === 'km'
+                                ? `បើក @${telegramFeedback.botUsername} លើ Telegram ឥឡូវនេះ ↗`
+                                : `Open @${telegramFeedback.botUsername} on Telegram ↗`}
+                            </a>
+                          </p>
+                        )}
                       </div>
                     )}
 
