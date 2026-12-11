@@ -16,6 +16,68 @@ export const parseChatIds = (rawChatId = '') => String(rawChatId || '')
   .map((part) => part.trim())
   .filter(Boolean);
 
+/** Reject @...bot usernames early with an actionable setup hint. */
+export const assertValidChatIds = (rawChatId = '') => {
+  const chatIds = parseChatIds(rawChatId);
+  for (const id of chatIds) {
+    if (id.startsWith('@') && /bot$/i.test(id)) {
+      throw new Error(
+        `Chat ID "${id}" is a bot username. Open ${id} on Telegram, press Start (/start), then click "Detect My Chat ID" (or paste your numeric User ID, e.g. 123456789).`,
+      );
+    }
+    if (!/^-?\d+$/.test(id) && !/^@[A-Za-z0-9_]{5,}$/.test(id)) {
+      throw new Error(
+        `Invalid Chat ID "${id}". Use your numeric Telegram User ID (e.g. 123456789), group ID (-100...), or public @channel username.`,
+      );
+    }
+  }
+  return chatIds;
+};
+
+/** Fetch recent users/groups that sent /start or a message to this Telegram bot. */
+export const detectTelegramChats = async ({ botToken, fetchImpl = fetch }) => {
+  const cleanToken = String(botToken || '').trim();
+  if (!cleanToken) {
+    throw new Error('Paste your Telegram Bot Token first, then press Start (/start) on your bot.');
+  }
+
+  const endpoint = `https://api.telegram.org/bot${cleanToken}/getUpdates?limit=25`;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), TELEGRAM_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetchImpl(endpoint, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.description || `Telegram API error (${res.status})`);
+  }
+
+  const found = new Map();
+  for (const update of data.result || []) {
+    const chat = update?.message?.chat
+      || update?.edited_message?.chat
+      || update?.my_chat_member?.chat
+      || update?.channel_post?.chat;
+    if (!chat?.id) continue;
+    const idStr = String(chat.id);
+    if (found.has(idStr)) continue;
+    const displayName = chat.title
+      || [chat.first_name, chat.last_name].filter(Boolean).join(' ')
+      || (chat.username ? `@${chat.username}` : idStr);
+    found.set(idStr, {
+      id: idStr,
+      type: chat.type || 'private',
+      label: chat.username ? `${displayName} (@${chat.username})` : displayName,
+    });
+  }
+
+  return Array.from(found.values());
+};
+
 /** Resolve active Telegram configuration from MongoDB Admin Settings or backend/.env. */
 export const getEffectiveTelegramConfig = async () => {
   const doc = isDbConnected()
@@ -63,7 +125,7 @@ export const sendTelegramMessage = async ({
   fetchImpl = fetch,
 }) => {
   const cleanToken = String(botToken || '').trim();
-  const chatIds = parseChatIds(chatId);
+  const chatIds = assertValidChatIds(chatId);
   if (!cleanToken) {
     throw new Error('Telegram Bot Token is not configured.');
   }

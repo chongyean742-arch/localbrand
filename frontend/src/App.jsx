@@ -518,6 +518,7 @@ function App() {
   });
   const [savingTelegram, setSavingTelegram] = useState(false);
   const [testingTelegram, setTestingTelegram] = useState(false);
+  const [detectingTelegramChat, setDetectingTelegramChat] = useState(false);
   const [telegramFeedback, setTelegramFeedback] = useState(null);
 
   const t = translations[lang] || translations.km;
@@ -1566,6 +1567,38 @@ function App() {
       }
     } finally {
       setTestingTelegram(false);
+    }
+  };
+
+  const handleDetectTelegramChat = async () => {
+    if (detectingTelegramChat) return;
+    setDetectingTelegramChat(true);
+    setTelegramFeedback(null);
+    try {
+      const res = await api.detectAdminTelegramChats({ botToken: telegramDraft.botToken }, adminToken);
+      const chats = res.chats || [];
+      if (chats.length === 0) {
+        const msg = lang === 'km'
+          ? 'រកមិនទាន់ឃើញ Chat ទេ! សូមបើក Bot របស់អ្នកលើ Telegram ហើយចុច "Start" (ឬផ្ញើ "Hi") សិន រួចចុចប៊ូតុងនេះម្ដងទៀត។'
+          : 'No chats detected yet! Open your bot in Telegram, press Start (/start) or send "Hi", then click Detect again.';
+        setTelegramFeedback({ type: 'warn', text: msg });
+        setNotice(msg);
+      } else {
+        const primary = chats[chats.length - 1];
+        setTelegramDraft((c) => ({ ...c, chatId: primary.id }));
+        const msg = lang === 'km'
+          ? `រកឃើញ Chat ID ៖ ${primary.id} (${primary.label})! សូមចុច "រក្សាទុក Telegram Settings" រួច "សាកល្បងផ្ញើសារ"។`
+          : `Detected Chat ID: ${primary.id} (${primary.label})! Click Save Telegram Settings, then Send Test Alert.`;
+        setTelegramFeedback({ type: 'ok', text: msg });
+        setNotice(msg);
+      }
+    } catch (error) {
+      if (!handleAdminAuthError(error)) {
+        setTelegramFeedback({ type: 'warn', text: error.message });
+        setNotice(error.message);
+      }
+    } finally {
+      setDetectingTelegramChat(false);
     }
   };
 
@@ -4197,10 +4230,20 @@ function App() {
                       <strong>{lang === 'km' ? 'របៀបភ្ជាប់រហ័ស (៣ ជំហាន)៖' : 'Quick 3-Step Setup:'}</strong>
                       <span>
                         {lang === 'km'
-                          ? '១) បើក @BotFather លើ Telegram → វាយ /newbot ដើម្បីយក Bot Token · ២) ផ្ញើ /start ទៅ Bot ថ្មីរបស់អ្នក រួចយក Chat ID ពី @userinfobot (អាចដាក់ច្រើន ID ដោយប្រើសញ្ញាក្បៀស ,) · ៣) បិទភ្ជាប់ខាងក្រោម រួចចុច "សាកល្បងផ្ញើសារ"។'
-                          : '1) Message @BotFather → /newbot to copy your Bot Token · 2) Send /start to your new bot and get your Chat ID from @userinfobot (comma-separate multiple IDs) · 3) Paste below, Save & click Send Test Alert.'}
+                          ? '១) យក Bot Token ពី @BotFather (/newbot) · ២) បើក Bot ថ្មីរបស់អ្នក (ឧ. @Localbran_bot) លើ Telegram រួចចុច Start (/start) · ៣) បិទភ្ជាប់ Token ខាងក្រោម រួចចុច "🔍 ស្វែងរក Chat ID" (មិនមែនដាក់ @..._bot ក្នុងប្រអប់ Chat ID ទេ) ហើយចុច Save & Send Test។'
+                          : '1) Copy Bot Token from @BotFather (/newbot) · 2) Open your new bot (e.g. @Localbran_bot) on Telegram and press Start (/start) · 3) Paste the Token below and click "🔍 Detect My Chat ID" (do not type @..._bot as Chat ID), then Save & Send Test.'}
                       </span>
                     </div>
+
+                    {/^@[A-Za-z0-9_]+bot$/i.test(String(telegramDraft.chatId || '').trim()) && (
+                      <div className="khqr-status-box is-warn" style={{ marginBottom: '14px' }}>
+                        <strong>
+                          {lang === 'km'
+                            ? `⚠️ "${telegramDraft.chatId}" គឺជាឈ្មោះ Bot មិនមែន Chat ID ទេ! សូមចុច Start ក្នុង Bot របស់អ្នកលើ Telegram រួចចុចប៊ូតុង "🔍 ស្វែងរក Chat ID" ខាងក្រោម។`
+                            : `⚠️ "${telegramDraft.chatId}" is your bot username, not your Chat ID! Open your bot in Telegram, press Start, then click "🔍 Detect My Chat ID" below.`}
+                        </strong>
+                      </div>
+                    )}
 
                     {telegramFeedback && (
                       <div className={`khqr-status-box ${telegramFeedback.type === 'ok' ? 'is-paid' : 'is-warn'}`} style={{ marginBottom: '14px' }}>
@@ -4236,7 +4279,7 @@ function App() {
                       </label>
 
                       <label>
-                        {lang === 'km' ? 'Telegram Admin Chat ID *' : 'Telegram Admin Chat ID *'}
+                        {lang === 'km' ? 'Telegram Admin Chat ID * (លេខ ID មិនមែន @...bot)' : 'Telegram Admin Chat ID * (Numeric ID, not @...bot)'}
                         <input
                           placeholder="e.g. 987654321 or -1001234567890"
                           value={telegramDraft.chatId || ''}
@@ -4245,6 +4288,14 @@ function App() {
                       </label>
 
                       <div className="admin-bakong-span admin-bakong-actions">
+                        <button
+                          type="button"
+                          className="admin-secondary-btn"
+                          disabled={detectingTelegramChat || !backendStatus.dbConnected}
+                          onClick={handleDetectTelegramChat}
+                        >
+                          {detectingTelegramChat ? (lang === 'km' ? 'កំពុងស្វែងរក...' : 'Detecting...') : (lang === 'km' ? '🔍 ស្វែងរក Chat ID ស្វ័យប្រវត្តិ' : '🔍 Detect My Chat ID')}
+                        </button>
                         <button type="submit" className="admin-add-btn" disabled={savingTelegram || !backendStatus.dbConnected}>
                           {savingTelegram ? (lang === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...') : (lang === 'km' ? 'រក្សាទុក Telegram Settings' : 'Save Telegram Settings')}
                         </button>

@@ -18,8 +18,9 @@ import {
 } from './payments.js';
 import {
   TELEGRAM_SETTING_KEY,
+  assertValidChatIds,
+  detectTelegramChats,
   getEffectiveTelegramConfig,
-  parseChatIds,
   sanitizePublicTelegramConfig,
   sendTelegramMessage,
 } from '../utils/telegram.js';
@@ -306,7 +307,8 @@ router.put('/telegram', async (req, res) => {
     if (nextBotToken && !/^\d+:[A-Za-z0-9_-]{20,}$/.test(nextBotToken)) {
       return res.status(400).json({ error: 'Telegram Bot Token format looks invalid (expected e.g. 123456:ABC... from @BotFather).' });
     }
-    if (nextEnabled && (!nextChatId || parseChatIds(nextChatId).length === 0)) {
+    const validIds = assertValidChatIds(nextChatId);
+    if (nextEnabled && validIds.length === 0) {
       return res.status(400).json({ error: 'Admin Chat ID is required when Telegram alerts are enabled.' });
     }
 
@@ -360,6 +362,20 @@ router.post('/telegram/test', async (req, res) => {
       sentToCount: results.length,
       results,
     });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
+});
+
+router.post('/telegram/detect-chat', async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+  try {
+    const savedCfg = await getEffectiveTelegramConfig();
+    const botToken = String(req.body?.botToken || '').trim() || savedCfg.botToken;
+    const chats = await detectTelegramChats({ botToken });
+    return res.json({ chats });
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }

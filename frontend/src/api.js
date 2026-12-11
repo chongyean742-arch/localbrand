@@ -83,6 +83,7 @@ export const api = {
   renewAdminBakongToken: (payload, token) => request('/admin/bakong/renew', { method: 'POST', body: payload, token, timeoutMs: 12000 }),
   saveAdminTelegramConfig: (payload, token) => request('/admin/telegram', { method: 'PUT', body: payload, token, timeoutMs: 12000 }),
   testAdminTelegramConfig: (payload, token) => request('/admin/telegram/test', { method: 'POST', body: payload, token, timeoutMs: 12000 }),
+  detectAdminTelegramChats: (payload, token) => request('/admin/telegram/detect-chat', { method: 'POST', body: payload, token, timeoutMs: 12000 }),
   getAdminOverview: (token) => request('/admin/overview', { token }),
   createAdminProduct: (payload, token) => request('/products', { method: 'POST', body: payload, token, timeoutMs: 15000 }),
   updateAdminProduct: (id, payload, token) => request(`/products/${id}`, { method: 'PUT', body: payload, token, timeoutMs: 15000 }),
