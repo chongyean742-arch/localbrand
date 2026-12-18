@@ -6,9 +6,12 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "start:cluster": "node scripts/clusterServer.mjs",
     "dev": "node --watch server.js",
     "dev:all": "node ../scripts/dev-all.mjs",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "seed:promos": "node scripts/upsertPromotions.js",
+    "loadtest:5000": "node scripts/loadTest5000.mjs"
   },
   "dependencies": {
     "bakong-khqr": "^1.0.20",
@@ -16,8 +19,10 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "google-auth-library": "^11.4.1",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
+    "nodemailer": "^10.6.7",
     "qrcode": "^1.5.4"
   }
 }
