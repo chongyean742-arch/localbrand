@@ -49,6 +49,9 @@ const orderSchema = new mongoose.Schema(
     khqrHash: { type: String, default: '' },
     paidAt: { type: Date, default: null },
     payerAccountId: { type: String, default: '' },
+    rating: { type: Number, min: 1, max: 5, default: null },
+    reviewComment: { type: String, trim: true, default: '' },
+    reviewedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

@@ -1,10 +1,19 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
+import { OAuth2Client } from 'google-auth-library';
 import User from '../models/User.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAuth, signToken } from '../middleware/auth.js';
 
 const router = express.Router();
+const googleClient = new OAuth2Client();
+
+function getGoogleClientIds() {
+  return String(process.env.GOOGLE_CLIENT_ID || '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
 
 const requireDb = (res) => {
   if (!isDbConnected()) {
@@ -13,6 +22,17 @@ const requireDb = (res) => {
   }
   return true;
 };
+
+function serializeUser(user) {
+  return {
+    id: user._id.toString(),
+    email: user.email,
+    name: user.name || '',
+    phone: user.phone || '',
+    avatarUrl: user.avatarUrl || '',
+    role: user.role,
+  };
+}
 
 router.post('/register', async (req, res) => {
   if (!requireDb(res)) return;
@@ -40,7 +60,7 @@ router.post('/register', async (req, res) => {
 
     return res.status(201).json({
       token,
-      user: { id: user._id.toString(), email: user.email, name: user.name, role: user.role },
+      user: serializeUser(user),
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
@@ -57,6 +77,9 @@ router.post('/login', async (req, res) => {
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
+    if (!user.passwordHash) {
+      return res.status(401).json({ error: 'This account uses Google Sign-In. Please continue with Google.' });
+    }
 
     const match = await bcrypt.compare(password, user.passwordHash);
     if (!match) {
@@ -66,10 +89,102 @@ router.post('/login', async (req, res) => {
     const token = signToken({ userId: user._id.toString(), email: user.email, role: user.role });
     return res.json({
       token,
-      user: { id: user._id.toString(), email: user.email, name: user.name, role: user.role },
+      user: serializeUser(user),
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/google', async (req, res) => {
+  if (!requireDb(res)) return;
+  const audiences = getGoogleClientIds();
+  if (audiences.length === 0) {
+    return res.status(503).json({
+      error: 'Google Sign-In is not configured on the server (missing GOOGLE_CLIENT_ID).',
+    });
+  }
+
+  const idToken = String(req.body.idToken || '').trim();
+  const accessToken = String(req.body.accessToken || '').trim();
+  if (!idToken && !accessToken) {
+    return res.status(400).json({ error: 'Google ID token or access token is required' });
+  }
+
+  try {
+    let payload;
+    if (idToken) {
+      const ticket = await googleClient.verifyIdToken({
+        idToken,
+        audience: audiences,
+      });
+      payload = ticket.getPayload();
+    } else {
+      const tokenInfoRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(accessToken)}`,
+      );
+      if (!tokenInfoRes.ok) {
+        return res.status(401).json({ error: 'Invalid or expired Google access token' });
+      }
+      const tokenInfo = await tokenInfoRes.json();
+      const tokenAud = String(tokenInfo.aud || tokenInfo.azp || '').trim();
+      if (!audiences.includes(tokenAud)) {
+        return res.status(401).json({ error: 'Google token audience mismatch' });
+      }
+      const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!userInfoRes.ok) {
+        return res.status(401).json({ error: 'Failed to load Google profile' });
+      }
+      payload = await userInfoRes.json();
+    }
+    const googleId = payload?.sub;
+    const email = String(payload?.email || '').trim().toLowerCase();
+    const emailVerified = Boolean(payload?.email_verified);
+    const name = String(payload?.name || '').trim();
+    const avatarUrl = String(payload?.picture || '').trim();
+
+    if (!googleId || !email || !emailVerified) {
+      return res.status(401).json({ error: 'Unverified Google account' });
+    }
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+    let created = false;
+    if (!user) {
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        authProvider: 'google',
+        avatarUrl,
+        role: 'customer',
+      });
+      created = true;
+    } else {
+      let changed = false;
+      if (!user.googleId) {
+        user.googleId = googleId;
+        changed = true;
+      }
+      if (!user.name && name) {
+        user.name = name;
+        changed = true;
+      }
+      if (!user.avatarUrl && avatarUrl) {
+        user.avatarUrl = avatarUrl;
+        changed = true;
+      }
+      if (changed) await user.save();
+    }
+
+    const token = signToken({ userId: user._id.toString(), email: user.email, role: user.role });
+    return res.status(created ? 201 : 200).json({
+      token,
+      user: serializeUser(user),
+    });
+  } catch (_error) {
+    return res.status(401).json({ error: 'Invalid or expired Google ID token' });
   }
 });
 
@@ -112,6 +227,68 @@ router.get('/me', requireAuth, async (req, res) => {
     const user = await User.findById(req.user.userId).select('-passwordHash').lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
     return res.json({ user });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+router.patch('/me', requireAuth, async (req, res) => {
+  if (!requireDb(res)) return;
+  try {
+    const updates = {};
+    if (req.body.name !== undefined) {
+      updates.name = String(req.body.name || '').trim().slice(0, 120);
+    }
+    if (req.body.phone !== undefined) {
+      updates.phone = String(req.body.phone || '').trim().slice(0, 40);
+    }
+    if (req.body.avatarUrl !== undefined) {
+      const avatar = String(req.body.avatarUrl || '').trim();
+      const validAvatar =
+        avatar === '' ||
+        /^https?:\/\/.+/i.test(avatar) ||
+        /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(avatar);
+      if (!validAvatar || avatar.length > 2_000_000) {
+        return res.status(400).json({ error: 'Invalid avatar image format or size' });
+      }
+      updates.avatarUrl = avatar;
+    }
+    if (Array.isArray(req.body.addresses)) {
+      updates.addresses = req.body.addresses;
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.userId,
+      { $set: updates },
+      { new: true },
+    );
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    return res.json({ user: serializeUser(user) });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/logout', requireAuth, async (_req, res) => {
+  return res.json({ ok: true });
+});
+
+router.post('/device-token', requireAuth, async (req, res) => {
+  if (!isDbConnected()) {
+    return res.status(503).json({ error: 'Database not connected' });
+  }
+
+  const token = String(req.body.token || '').trim();
+  if (!token) {
+    return res.status(400).json({ error: 'Device token is required' });
+  }
+
+  try {
+    await User.updateOne(
+      { _id: req.user.userId },
+      { $addToSet: { deviceTokens: token } },
+    );
+    return res.json({ ok: true });
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }

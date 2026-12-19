@@ -62,22 +62,35 @@ export const normalizeCmsMedia = (raw = {}, { strict = false } = {}) => {
   };
 };
 
+const CMS_CACHE_TTL_MS = 30_000;
+let _cmsCache = null;
+let _cmsCacheExpiresAt = 0;
+
 router.get('/', async (_req, res) => {
   if (!isDbConnected()) {
     return res.json({ cms: DEFAULT_CMS_MEDIA, source: 'fallback' });
   }
+  const now = Date.now();
+  if (_cmsCache && now < _cmsCacheExpiresAt) {
+    return res.json(_cmsCache);
+  }
   try {
     const doc = await Setting.findOne({ key: CMS_SETTING_KEY }).lean();
-    return res.json({
+    const payload = {
       cms: normalizeCmsMedia(doc?.value || {}),
       source: doc ? 'mongodb' : 'default',
-    });
+    };
+    _cmsCache = payload;
+    _cmsCacheExpiresAt = now + CMS_CACHE_TTL_MS;
+    return res.json(payload);
   } catch (error) {
     return res.status(500).json({ error: error.message });
   }
 });
 
 router.put('/', requireAdmin, async (req, res) => {
+  _cmsCache = null;
+  _cmsCacheExpiresAt = 0;
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected. Configure MONGODB_URI password in backend/.env first.' });
   }

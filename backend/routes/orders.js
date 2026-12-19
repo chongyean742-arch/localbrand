@@ -4,6 +4,7 @@ import PaymentSession from '../models/PaymentSession.js';
 import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { sendReceiptEmail } from '../utils/mailer.js';
 import { buildDynamicKhqr, getEffectiveBakongConfig } from './payments.js';
 import { notifyAdminNewOrder } from '../utils/telegram.js';
 
@@ -83,11 +84,14 @@ router.post('/', requireAuth, async (req, res) => {
     }
 
     const normalizedCoupon = String(couponCode || '').trim().toUpperCase();
-    const discount = normalizedCoupon === 'WELCOME10' ? Number((subtotal * 0.1).toFixed(2)) : 0;
-    const afterDiscount = Math.max(0, subtotal - discount);
+    const isTest010 = normalizedCoupon === 'TEST010';
+    const discount = isTest010
+      ? (subtotal > 0.10 ? Number((subtotal - 0.10).toFixed(2)) : 0)
+      : (normalizedCoupon === 'WELCOME10' ? Number((subtotal * 0.1).toFixed(2)) : 0);
+    const afterDiscount = Math.max(0, Number((subtotal - discount).toFixed(2)));
 
     const isPhnomPenh = String(selectedProvince).includes('Phnom Penh');
-    const shippingFee = isPhnomPenh || afterDiscount >= 50
+    const shippingFee = isTest010 || isPhnomPenh || afterDiscount >= 50
       ? 0
       : (shippingCarrier === 'VET' ? 2.00 : 2.50);
     const total = Number((afterDiscount + shippingFee).toFixed(2));
@@ -139,6 +143,7 @@ router.post('/', requireAuth, async (req, res) => {
         paymentStatus: 'Pending',
         status: 'Processing',
       });
+      sendReceiptEmail(order).catch(() => {});
 
       void notifyAdminNewOrder({ order, trigger: 'cod' });
 
@@ -273,6 +278,37 @@ router.get('/track/:orderNumber', async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({ error: error.message });
+  }
+});
+
+router.post('/:orderNumber/review', requireAuth, async (req, res) => {
+  try {
+    const orderNumber = String(req.params.orderNumber || '').trim();
+    const rating = Number(req.body?.rating);
+    const reviewComment = String(req.body?.comment || req.body?.reviewComment || '').trim();
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ error: 'Rating must be an integer between 1 and 5' });
+    }
+
+    const order = await Order.findOne({
+      orderNumber,
+      $or: [{ userId: req.user._id }, { customerEmail: req.user.email }],
+    });
+
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found' });
+    }
+
+    order.rating = rating;
+    order.reviewComment = reviewComment;
+    order.reviewedAt = new Date();
+    await order.save();
+
+    return res.json({ ok: true, order });
+  } catch (err) {
+    console.error('Review order error:', err);
+    return res.status(500).json({ error: 'Failed to submit review' });
   }
 });
 

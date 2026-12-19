@@ -7,6 +7,7 @@ import Setting from '../models/Setting.js';
 import Product from '../models/Product.js';
 import { isDbConnected } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
+import { sendReceiptEmail } from '../utils/mailer.js';
 import { notifyAdminNewOrder } from '../utils/telegram.js';
 
 const { BakongKHQR, IndividualInfo, MerchantInfo, khqrData } = khqrPkg;
@@ -409,6 +410,7 @@ export const promotePaymentSessionToOrder = async ({
   if (newlyCreated && confirmedOrder) {
     const trigger = khqrHash === 'manual-admin-confirm' ? 'admin_confirm' : 'khqr_paid';
     void notifyAdminNewOrder({ order: confirmedOrder, trigger });
+    sendReceiptEmail(confirmedOrder).catch(() => {});
   }
   return confirmedOrder;
 };
@@ -606,6 +608,8 @@ router.post('/khqr/check', async (req, res) => {
         if (existingOrder.status === 'Processing') existingOrder.status = 'Confirmed';
         existingOrder.khqrHash = khqrHash;
         existingOrder.payerAccountId = payerAccountId;
+        await existingOrder.save();
+        sendReceiptEmail(existingOrder).catch(() => {});
         existingOrder.paidAt = paidAt;
         confirmedOrder = await existingOrder.save();
         if (!wasPaid) {

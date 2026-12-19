@@ -7,6 +7,15 @@ import { validateImageValue } from './cms.js';
 
 const router = express.Router();
 
+const PRODUCTS_CACHE_TTL_MS = 30_000;
+let _productsCache = null;
+let _productsCacheExpiresAt = 0;
+
+export const invalidateProductsCache = () => {
+  _productsCache = null;
+  _productsCacheExpiresAt = 0;
+};
+
 router.get('/', async (req, res) => {
   try {
     const { category, search, sort } = req.query;
@@ -26,12 +35,18 @@ router.get('/', async (req, res) => {
       return res.json({ products: list, source: 'fallback' });
     }
 
-    const query = {};
-    if (category && category !== 'All') {
-      query.category = category;
+    const now = Date.now();
+    if (!_productsCache || now >= _productsCacheExpiresAt) {
+      const fresh = await Product.find({}).lean();
+      fresh.sort((a, b) => a.id - b.id);
+      _productsCache = fresh;
+      _productsCacheExpiresAt = now + PRODUCTS_CACHE_TTL_MS;
     }
 
-    let items = await Product.find(query).lean();
+    let items = [..._productsCache];
+    if (category && category !== 'All') {
+      items = items.filter((p) => p.category === category);
+    }
 
     if (search) {
       const q = String(search).toLowerCase();
@@ -41,7 +56,6 @@ router.get('/', async (req, res) => {
     if (sort === 'price-low') items.sort((a, b) => a.price - b.price);
     else if (sort === 'price-high') items.sort((a, b) => b.price - a.price);
     else if (sort === 'newest') items.sort((a, b) => Number(b.tag === 'New') - Number(a.tag === 'New'));
-    else items.sort((a, b) => a.id - b.id);
 
     return res.json({ products: items, source: 'mongodb' });
   } catch (error) {
@@ -84,6 +98,7 @@ const tagMapKm = {
 };
 
 router.post('/', requireAdmin, async (req, res) => {
+  invalidateProductsCache();
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected. Configure MONGODB_URI password in backend/.env first.' });
   }
@@ -129,6 +144,7 @@ router.post('/', requireAdmin, async (req, res) => {
 });
 
 router.put('/:id', requireAdmin, async (req, res) => {
+  invalidateProductsCache();
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected' });
   }
@@ -195,6 +211,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
 });
 
 router.delete('/:id', requireAdmin, async (req, res) => {
+  invalidateProductsCache();
   if (!isDbConnected()) {
     return res.status(503).json({ error: 'Database not connected' });
   }
